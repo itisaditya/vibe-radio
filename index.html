@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vibe Radio</title>
+<meta name="theme-color" content="#15110d">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a trip for five friends with a gentle sitter riding along; playful and unhinged on the surface, careful and true underneath
+   IDEA a night-side Earth you tune like an old radio dial; each glowing dot broadcasts one true story and plays its song with one tap
+   PICTURE the full-screen 3D globe with real day/night and city lights, tracers, a kaleidoscope Spin, touch ripples, an orbiting Moon, and Moth the sitter
+   COLOUR deep space #15110d, starlight white, one colour per artist on the dots, a rainbow-oil gradient only on Spin and Play
+   TYPE Tilt Warp for names and buttons, Figtree for reading
+   CHAT Moth talks: preset buttons, voice in, voice out; the night-long arc loops so nobody touches the music
+   LAYOUT globe fills every screen; title + dose top-left, Tune top-right, Spin + Radio bottom, Moth bottom-left; story card is a bottom sheet on phones, a right panel from 820px */
+:root{color-scheme:dark;--bg:#15110d;--ink:#f1e6cf;--dim:#b9a98c;--panel:#1f1812f2;--dose:.12;--c:#d9694a}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0}
+#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#scene:active{cursor:grabbing}
+#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:-22px;top:-22px;width:44px;height:44px;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;will-change:transform,opacity}
+.pin .d{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--c);box-shadow:0 0 10px 2px var(--c),0 0 0 2px #15110dcc}
+.pin .r{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;border:1.5px solid var(--c);opacity:.7;animation:ring calc(2.6s - var(--dose)*1.4s) ease-out infinite}
+.pin .l{position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%);white-space:nowrap;font:13px/1 "Young Serif",sans-serif;color:#fff;background:#15110dcc;border:1px solid var(--c);padding:5px 8px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none}
+.pin:hover .l,.pin.on .l{opacity:1}
+.pin.seen .d{background:#fff;box-shadow:0 0 10px 2px var(--c),0 0 0 3px var(--c)}
+.pin.on .d{width:14px;height:14px;margin:-7px}
+.pin.on .r{width:40px;height:40px;margin:-20px;border-width:2px}
+.pin.moon .d{width:8px;height:8px;margin:-4px;background:#fff}
+.pin:focus-visible{outline:2px solid #fff;outline-offset:-6px;border-radius:50%}
+@keyframes ring{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));pointer-events:none}
+.top>*{pointer-events:auto}
+h1{margin:0;font:400 clamp(30px,7vw,42px)/1 "Young Serif",serif;letter-spacing:-.01em;text-shadow:0 2px 18px #000}
+h1 span{display:inline-block;animation:bob 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.22s)}
+@keyframes bob{50%{transform:translateY(calc(var(--dose)*-5px))}}
+.sub{margin:2px 0 0;font:600 14px/1.35 Figtree,sans-serif;color:#e3b25a;max-width:30ch;text-shadow:0 1px 8px #000}
+.ib{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ffffff40;background:#1f1812cc;color:var(--ink);font:15px "Young Serif",sans-serif;cursor:pointer}
+.dose{position:absolute;left:max(16px,env(safe-area-inset-left));top:calc(max(14px,env(safe-area-inset-top)) + 88px);display:flex;align-items:center;gap:10px;padding:6px 14px 6px 16px;border-radius:99px;background:#1f1812cc;border:1px solid #ffffff26;width:min(340px,calc(100% - 32px))}
+.dose label{font:15px "Young Serif",sans-serif}
+.dose output{font-size:14px;font-weight:800;min-width:5.6em;text-align:right;color:#e3b25a}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:44px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,#3a2f25,#d9a441,#d9694a)}
+input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(90deg,#3a2f25,#d9a441,#d9694a)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid #15110d;box-shadow:0 0 12px #fff8}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #15110d}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.dock{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:0 16px max(18px,env(safe-area-inset-bottom));pointer-events:none}
+.dock>*{pointer-events:auto}
+.oil{background:var(--c,#e3b25a)}
+@keyframes oil{to{background-position:300% 0}}
+.primary{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:99px;color:#1a120b;font:18px "Young Serif",sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 6px 30px #d9694a55}
+.sec{min-height:52px;padding:0 22px;border-radius:99px;border:1.5px solid #ffffff66;background:#1f1812d9;color:var(--ink);font:17px "Young Serif",sans-serif;cursor:pointer}
+#tripB.live{box-shadow:0 0 0 2px #fff8,0 6px 30px #d9694a77}
+.sec[aria-pressed=true]{border-color:#8fb38a;color:#8fb38a;box-shadow:0 0 20px #8fb38a55}
+#pick{position:absolute;z-index:6;min-width:260px;max-width:min(340px,calc(100% - 24px));max-height:60%;overflow-y:auto;padding:8px;border-radius:16px;background:var(--panel);border:1px solid #ffffff30;box-shadow:0 12px 40px #000c}
+#pick>p{margin:4px 8px 6px;font-size:13px;color:var(--dim)}
+.pr{display:flex;align-items:center;gap:6px}
+.ps{flex:1;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--ink);text-align:left;font:15px Figtree,sans-serif;cursor:pointer}
+.ps:hover,.ps:focus-visible{background:#ffffff14}
+.ps i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.ps small{display:block;color:var(--dim);font-size:13px}
+.pp{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#1a120b}
+.pp svg{width:22px;height:22px}
+#card{position:absolute;z-index:4;left:0;right:0;bottom:0;max-height:66%;overflow-y:auto;padding:16px 20px max(18px,env(safe-area-inset-bottom));background:var(--panel);border-top:2px solid var(--c);border-radius:24px 24px 0 0;box-shadow:0 -10px 50px #000c,0 -1px 30px color-mix(in srgb,var(--c) 35%,transparent);animation:up .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.ch{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--dim)}
+.ch .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+#cA{flex:1;font-weight:600;color:var(--c)}
+.x{flex:none;width:44px;height:44px;margin:-8px -10px -8px 0;border:0;background:none;color:var(--dim);font-size:28px;line-height:1;cursor:pointer;border-radius:50%}
+#cN{margin:4px 0 0;font:400 clamp(30px,8vw,40px)/1.05 "Young Serif",sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.loc{margin:6px 0 0;font-size:14px;color:var(--dim)}
+.play{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-top:14px;padding:8px 18px;border-radius:18px;color:#1a120b;text-decoration:none;font:19px/1.15 "Young Serif",sans-serif;box-shadow:0 8px 30px color-mix(in srgb,var(--c) 45%,transparent)}
+.play svg{flex:none;width:32px;height:32px}
+.play span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.play small{display:block;font:600 13px Figtree,sans-serif;opacity:.75}
+.alt{display:block;margin-top:6px;text-align:center;font-size:13px;color:var(--dim)}
+.pers{margin:12px 0 0;font-size:17px;font-style:italic;color:#e6d9bf}
+#card h3{margin:16px 0 4px;font:400 17px "Young Serif",serif;color:var(--c)}
+#cF{margin:0;font-size:17px}
+.song{margin-top:14px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--c) 12%,#1f1812);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.song h3{margin-top:0!important}
+#cW{margin:0;font-size:16px;color:#e6d9bf}
+.acts{display:flex;gap:10px;margin-top:14px}
+.acts button{min-height:50px;border-radius:99px;border:1.5px solid #ffffff55;background:none;color:var(--ink);font:16px "Young Serif",sans-serif;cursor:pointer}
+.acts .nv{flex:none;width:50px;font-size:24px}
+.acts .sp{flex:1}
+.row2{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.link{min-height:44px;padding:0 6px;border:0;background:none;color:var(--dim);font:15px Figtree,sans-serif;text-decoration:underline;cursor:pointer}
+.prog{height:3px;margin-top:8px;border-radius:3px;background:#ffffff14;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--c)}
+#tune{position:absolute;z-index:8;top:calc(max(14px,env(safe-area-inset-top)) + 54px);right:max(16px,env(safe-area-inset-right));width:min(360px,calc(100% - 32px));max-height:calc(100% - 90px);overflow-y:auto;padding:18px;border-radius:20px;background:var(--panel);border:1px solid #ffffff30;box-shadow:0 16px 50px #000c}
+#tune h2{margin:0 0 12px;font:400 24px "Young Serif",sans-serif}
+#tune .lab{margin:14px 0 8px;font-size:13px;color:var(--dim)}
+#chips{display:flex;flex-wrap:wrap;gap:8px}
+#chips button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink);font:14px Figtree,sans-serif;cursor:pointer}
+#chips button[aria-pressed=false]{background:none;border-color:#ffffff30;color:var(--dim)}
+#chips b{font-weight:800;color:var(--c)}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid #ffffff40;background:none;color:var(--ink);font:14px Figtree,sans-serif;cursor:pointer}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-size:15px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:#8fb38a}
+#tune input[type=range]{width:100%}
+#tune .primary{width:100%;margin-top:10px;font-size:16px}
+#moth{position:absolute;z-index:7;left:max(8px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 62px);width:76px;height:64px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 4px 14px #000c);transition:bottom .5s cubic-bezier(.2,.9,.3,1);animation:hover 3.6s ease-in-out infinite}
+#moth svg{width:100%;height:100%;overflow:visible}
+#moth .wing{transform-box:view-box;transform-origin:60px 50px;animation:flap 1.7s ease-in-out infinite}
+#moth.talk .wing{animation-duration:.42s}
+#moth .hue{}
+#moth .eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes flap{50%{transform:scaleX(.76)}}
+@keyframes hover{50%{transform:translateY(-6px)}}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+#app.open #moth{bottom:calc(66% + 2px)}
+#bub{position:absolute;z-index:7;left:calc(max(8px,env(safe-area-inset-left)) + 80px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 74px);width:max-content;max-width:min(300px,calc(100% - 100px));padding:12px 34px 12px 14px;border-radius:16px 16px 16px 4px;background:#f1e6cf;color:#2a2018;font-size:15px;line-height:1.4;box-shadow:0 10px 30px #000a;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+#app.open #bub{bottom:calc(66% + 14px)}
+#bub p{margin:0}
+#bubA{display:flex;flex-wrap:wrap;gap:6px}
+#bubA:not(:empty){margin-top:8px}
+#bubA button{min-height:40px;padding:0 14px;border-radius:99px;border:0;background:#2a2018;color:#fff;font:14px "Young Serif",sans-serif;cursor:pointer}
+#bubX{position:absolute;top:0;right:0;width:36px;height:36px;border:0;background:none;font-size:20px;color:#2a201899;cursor:pointer}
+@keyframes pop{from{transform:scale(.6) translateY(10px);opacity:0}}
+#breath{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#15110de6}
+#breath .wrap{display:grid;justify-items:center;gap:16px;text-align:center;padding:24px}
+#orb{width:min(60vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffffff88,transparent 45%),conic-gradient(#d9694a,#d9a441,#8fb38a,#6fa8a0,#a98bc4,#d9694a);transform:scale(.55);box-shadow:0 0 70px #a98bc488}
+#bTxt{margin:0;font:30px "Young Serif",sans-serif}
+#bSub{margin:0;color:var(--dim);font-size:15px;max-width:28ch}
+#yt{position:absolute;z-index:9;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 60px);width:192px;height:108px;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 8px 30px #000a;border:1px solid #ffffff30}
+#yt iframe{width:100%;height:100%;display:block}
+#app.comping #yt{top:auto;right:auto;left:max(12px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);width:144px;height:81px}
+@media (min-width:820px){#yt{top:auto;right:auto;left:20px;bottom:110px;width:256px;height:144px}}
+#grain{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#load{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:var(--bg);font:22px "Young Serif",sans-serif;transition:opacity 1.2s}
+#load span{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+#load.gone{opacity:0;pointer-events:none}
+@media (min-width:820px){
+ #card{left:auto;top:calc(max(16px,env(safe-area-inset-top)) + 60px);right:16px;bottom:16px;width:400px;max-height:none;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-top-width:2px;border-radius:24px}
+ .dose{top:110px}
+ #app.open .dock{padding-right:432px}
+ #moth,#app.open #moth{left:20px;bottom:22px}
+ #bub,#app.open #bub{left:22px;bottom:100px}
+}
+#chat{position:absolute;z-index:9;left:0;right:0;bottom:0;display:flex;flex-direction:column;max-height:84%;padding:14px 16px max(14px,env(safe-area-inset-bottom));background:var(--panel);border-top:2px solid #a98bc4;border-radius:24px 24px 0 0;box-shadow:0 -10px 50px #000c;animation:up .4s cubic-bezier(.2,.9,.3,1)}
+.chH{display:flex;align-items:center;gap:10px}.chH b{font:400 26px "Young Serif",sans-serif}.chH span{flex:1;font-size:13px;color:var(--dim)}
+#log{flex:1;min-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 2px}
+.m{max-width:88%;padding:10px 14px;border-radius:18px;font-size:18px;line-height:1.4;white-space:pre-wrap}
+.m.moth{align-self:flex-start;background:#f1e6cf;color:#2a2018;border-radius:18px 18px 18px 4px}
+.m.you{align-self:flex-end;background:#3a2d22;border-radius:18px 18px 4px 18px}
+.m.lnk{align-self:stretch;max-width:none;padding:0}
+.m.lnk .play{margin-top:0}
+#quick{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+#quick button{flex:none;min-height:48px;padding:0 16px;border-radius:99px;border:1.5px solid #ffffff55;background:#15110d;color:var(--ink);font:16px "Young Serif",sans-serif;cursor:pointer}
+#chF{display:flex;gap:8px;align-items:center}
+#chIn{flex:1;min-height:52px;padding:0 18px;border-radius:99px;border:1.5px solid #ffffff40;background:#15110d;color:var(--ink);font:17px Figtree,sans-serif}
+.rb{flex:none;display:grid;place-items:center;width:52px;height:52px;padding:0;border-radius:50%;border:0;cursor:pointer;color:#1a120b;background:#f1e6cf}
+.rb svg{width:24px;height:24px}
+#mic.live{animation:pulse 1s ease-in-out infinite;box-shadow:0 0 0 4px #d9694a99}
+.chFt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 14px;margin-top:8px;font-size:13px;color:var(--dim)}
+.chFt label{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;color:var(--ink)}
+.chFt input{width:20px;height:20px;accent-color:#8fb38a}
+#app.chat #moth,#app.chat #bub{display:none}
+#app.tripping .dose,#app.tripping #tuneB{display:none}
+#app.tripping #moth{width:100px;height:84px}
+#pf{position:absolute;inset:0;z-index:11;display:grid;place-items:center;padding:16px;background:#15110de6}
+.pfB{width:min(460px,100%);max-height:100%;overflow-y:auto;padding:22px;border-radius:24px;background:var(--panel);border:1px solid #ffffff30}
+.pfB h2{margin:0;font:400 32px/1.05 "Young Serif",sans-serif}
+.pfB>p{margin:8px 0 0;color:var(--dim)}
+#pfL{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}
+#pfL label{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:#ffffff0d;font-size:16px;cursor:pointer}
+#pfL input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:#8fb38a}
+#pfL small{display:block;color:var(--dim);font-size:14px}
+#pfGo{display:flex;width:100%;text-align:center;line-height:1.2;padding:10px 20px}
+@media (min-width:820px){#chat{left:auto;right:16px;bottom:16px;top:76px;width:420px;max-height:none;border:1px solid #a98bc488;border-radius:24px}}
+#comp{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;background:color-mix(in srgb,var(--ec,#6fa8a0) 12%,#15110dd0);transition:background .6s}
+.cTop{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 12px 6px 16px}
+.cTop b{font:400 26px "Young Serif",sans-serif}.cTop span{flex:1;font-size:13px;color:var(--dim)}
+#cPad{position:relative;flex:1;display:block;color:var(--ink);text-decoration:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;cursor:pointer}
+.cL{position:absolute;font:400 19px "Young Serif",serif;text-shadow:0 2px 12px #000;pointer-events:none;display:flex;align-items:center;gap:6px}
+.cL svg{width:22px;height:22px}
+.cU{top:14px;left:50%;transform:translateX(-50%);color:#d9694a}.cD{bottom:14px;left:50%;transform:translateX(-50%);color:#6fa8a0}
+.cLf{left:12px;top:50%;transform:translateY(-50%);color:#8fb38a;flex-direction:column}.cR{right:12px;top:50%;transform:translateY(-50%);color:#d9a441;flex-direction:column}
+.cMid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(64vw,250px);display:grid;justify-items:center;gap:12px;text-align:center;pointer-events:none}
+#cGrid{width:min(46vw,170px);height:min(46vw,170px);overflow:visible}
+#cGrid .nd{transition:cx .35s cubic-bezier(.2,1.4,.4,1),cy .35s cubic-bezier(.2,1.4,.4,1)}
+#cState{font:600 15px Figtree,sans-serif;letter-spacing:.01em;color:var(--ec,#fff)}
+#cSong{font:27px/1.1 "Young Serif",sans-serif;text-wrap:balance;text-shadow:0 2px 14px #000}
+#cWho{font-size:14px;color:var(--dim)}
+#cHint{font-size:13px;color:#fff;background:#15110dcc;padding:6px 12px;border-radius:99px;border:1px solid #ffffff40}
+#cFlash{position:absolute;inset:0;pointer-events:none;opacity:0}
+#cFlash.go{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.55}100%{opacity:0}}
+#app.comping .top,#app.comping .dose,#app.comping .dock,#app.comping #moth,#app.comping #bub,#app.comping #pins{display:none!important}
+.cBot{display:flex;justify-content:center;gap:8px;padding:6px 12px max(14px,env(safe-area-inset-bottom))}
+.cBot button{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid #ffffff40;background:#15110dcc;color:var(--dim);font:14px Figtree,sans-serif;cursor:pointer}
+.cBot button[aria-pressed=true]{border-color:#fff;color:#fff;font-weight:600}
+@media (max-width:420px){.sub{font-size:13px}.dose{top:calc(max(14px,env(safe-area-inset-top)) + 96px)}#cF,.pers{font-size:16px}#cW{font-size:15px}}
+@media (prefers-reduced-motion:reduce){h1 span,.pin .r,.oil,#moth,#moth .wing,#moth .hue{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="Interactive globe"></canvas>
+  <div id="pins"></div>
+  <header class="top">
+    <div>
+      <h1 id="ttl">Vibe Radio</h1>
+      <p class="sub">94 true stories. Flick the Compass to steer the music. No lists, ever.</p>
+    </div>
+    <div style="display:flex;gap:8px"><button id="spinB" class="ib">Spin</button><button id="tuneB" class="ib" aria-expanded="false" aria-controls="tune">Tune</button></div>
+  </header>
+  <div class="dose"><label for="dose">Dose</label><input id="dose" type="range" min="0" max="1" step="0.01" value="0.12"><output id="doseO" for="dose">Tingly</output></div>
+  <nav class="dock"><button id="compB" class="sec">Compass</button><button id="tripB" class="primary oil" type="button">Start the trip</button></nav>
+  <div id="pick" hidden></div>
+  <aside id="card" hidden aria-live="polite">
+    <div class="ch"><span class="dot"></span><span id="cA"></span><span id="cNum"></span><button id="cX" class="x" aria-label="Close story">×</button></div>
+    <h2 id="cN"></h2>
+    <p id="cL" class="loc"></p>
+    <a id="cPlay" class="play oil" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1a120b"/><path d="M9.5 7.5v9l7.5-4.5z" fill="#fff"/></svg><span><span id="cS"></span><small>Plays right here, then the trip rolls on by itself</small></span></a>
+    <a id="cAlt" class="alt" target="_blank" rel="noopener">Only this song, in YouTube Music</a>
+    <p id="cP" class="pers"></p>
+    <h3>The crazy part</h3>
+    <p id="cF"></p>
+    <div class="song"><h3>Why this song</h3><p id="cW"></p></div>
+    <div class="acts"><button id="cPrev" class="nv" aria-label="Previous story">‹</button><button id="cSpin" class="sp">Spin again</button><button id="cNext" class="nv" aria-label="Next story">›</button></div>
+    <div class="row2"><button id="cRead" class="link">Read it to me</button><button id="cCopy" class="link">Copy for the group</button></div>
+    <div class="prog"><i id="prog"></i></div>
+  </aside>
+  <button id="moth" aria-label="Moth, your trip sitter. Tap for help.">
+    <svg viewBox="0 0 120 100" aria-hidden="true">
+      <g class="hue">
+        <g class="wing"><path d="M58 46C40 16 10 12 6 28c-4 16 18 30 50 24z" fill="#d9694a"/><path d="M58 54C40 58 18 72 26 86c8 12 28 0 34-26z" fill="#d9a441"/><circle cx="28" cy="32" r="10" fill="#6fa8a0"/><circle cx="28" cy="32" r="6" fill="#2a2018"/><circle cx="26" cy="30" r="2" fill="#fff"/><circle cx="38" cy="72" r="6" fill="#8fb38a"/><circle cx="38" cy="72" r="3" fill="#2a2018"/></g>
+        <g transform="matrix(-1 0 0 1 120 0)"><g class="wing"><path d="M58 46C40 16 10 12 6 28c-4 16 18 30 50 24z" fill="#d9694a"/><path d="M58 54C40 58 18 72 26 86c8 12 28 0 34-26z" fill="#d9a441"/><circle cx="28" cy="32" r="10" fill="#6fa8a0"/><circle cx="28" cy="32" r="6" fill="#2a2018"/><circle cx="26" cy="30" r="2" fill="#fff"/><circle cx="38" cy="72" r="6" fill="#8fb38a"/><circle cx="38" cy="72" r="3" fill="#2a2018"/></g></g>
+      </g>
+      <path d="M55 22C50 10 42 6 38 9" fill="none" stroke="#f6ead0" stroke-width="2.2" stroke-linecap="round"/><path d="M65 22C70 10 78 6 82 9" fill="none" stroke="#f6ead0" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="38" cy="9" r="3.5" fill="#e9c46a"/><circle cx="82" cy="9" r="3.5" fill="#e9c46a"/>
+      <ellipse cx="60" cy="58" rx="11" ry="24" fill="#f3e6c8"/><path d="M50 56h20M51 64h18M53 72h14" stroke="#d9c7a0" stroke-width="2"/>
+      <circle cx="60" cy="31" r="13" fill="#f6ead0"/>
+      <ellipse class="eye" cx="55" cy="30" rx="3.2" ry="3.8" fill="#2a2018"/><ellipse class="eye" cx="65" cy="30" rx="3.2" ry="3.8" fill="#2a2018"/>
+      <circle cx="56" cy="29" r="1" fill="#fff"/><circle cx="66" cy="29" r="1" fill="#fff"/>
+      <path d="M56 37q4 3.5 8 0" fill="none" stroke="#2a2018" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="51" cy="35" r="2" fill="#d9694a" opacity=".5"/><circle cx="69" cy="35" r="2" fill="#d9694a" opacity=".5"/>
+    </svg>
+  </button>
+  <div id="bub" role="status" hidden><p id="bubT"></p><div id="bubA"></div><button id="bubX" aria-label="Close message">×</button></div>
+  <aside id="tune" hidden>
+    <h2>Tune the dial</h2>
+    <p class="lab">Stations by artist</p>
+    <div id="chips"></div>
+    <div class="row"><button id="allB">All on</button><button id="noneB">All off</button></div>
+    <label class="tog"><input type="checkbox" id="rot" checked> Slow auto-spin when idle</label>
+    <label class="tog"><input type="checkbox" id="talk" checked> Moth talks</label>
+    <p class="lab"><label for="rint">Radio hops every <b id="rintO">18</b> seconds</label></p>
+    <input type="range" id="rint" min="8" max="40" step="1" value="18">
+    <button id="doneB" class="primary oil">Done</button>
+  </aside>
+  <div id="breath" hidden><div class="wrap"><div id="orb"></div><p id="bTxt">Breathe in</p><p id="bSub">Follow the circle. Four slow breaths, then back to the music.</p><button id="bDone" class="sec">I'm good</button></div></div>
+  <div id="comp" hidden>
+    <div class="cTop"><b>Compass</b><span>Flick to switch. Tap to play or pause. Hold to go home.</span><button id="cClose" class="x" aria-label="Close compass">×</button></div>
+    <a id="cPad" draggable="false" href="#" target="_blank" rel="noopener" aria-label="Play the music the compass points at">
+      <div id="cFlash"></div>
+      <span class="cL cU"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>More fire</span>
+      <span class="cL cD" style="flex-direction:row"><svg viewBox="0 0 24 24" style="transform:rotate(180deg)" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Softer</span>
+      <span class="cL cLf"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</span>
+      <span class="cL cR"><svg viewBox="0 0 24 24" style="transform:rotate(90deg)" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Wander</span>
+      <div class="cMid">
+        <svg id="cGrid" viewBox="0 0 200 200" aria-hidden="true"></svg>
+        <div id="cState"></div>
+        <div id="cSong"></div>
+        <div id="cWho"></div>
+        <div id="cHint">Tap anywhere to play</div>
+      </div>
+    </a>
+    <div class="cBot"><button id="cRoam" aria-pressed="true">Roam: keeps choosing</button><button id="cStay" aria-pressed="false">Stay: 15 songs here</button></div>
+  </div>
+  <aside id="chat" hidden aria-label="Talk to Moth">
+    <div class="chH"><b>Moth</b><span>your trip sitter</span><button id="chX" class="x" aria-label="Close chat">×</button></div>
+    <div id="log" aria-live="polite"></div>
+    <div id="quick"></div>
+    <form id="chF"><input id="chIn" autocomplete="off" enterkeyhint="send" placeholder="Say anything" aria-label="Message Moth"><button type="button" id="mic" class="rb oil" aria-label="Talk out loud" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="chGo" class="rb" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
+    <div class="chFt"><label><input type="checkbox" id="voice" checked> Moth talks out loud</label><span>Chest pain, can’t breathe, overheating, or a friend won’t wake: call 112 and wake a sober person.</span></div>
+  </aside>
+  <div id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfT"><div class="pfB">
+    <h2 id="pfT">Before take-off</h2>
+    <p>Do this sober. Two minutes now means you never fight your phone later.</p>
+    <ul id="pfL">
+      <li><label><input type="checkbox"><span>Charger plugged in<small>The screen stays on all night, so the battery works hard.</small></span></label></li>
+      <li><label><input type="checkbox"><span>Do Not Disturb on, brightness low, auto-rotate off<small>No calls, no glare, no screen flipping around.</small></span></label></li>
+      <li><label><input type="checkbox"><span>Signed in to YouTube in this browser<small>Your Premium then skips the ads.</small></span></label></li>
+      <li><label><input type="checkbox"><span>Keep this app open on screen<small>The music lives here now. Leave the app or lock the phone and it pauses.</small></span></label></li>
+      <li><label><input type="checkbox"><span>Water close. A sober friend nearby if you can.</span></label></li>
+    </ul>
+    <button id="pfGo" class="primary oil" type="button">Start the music</button>
+    <p id="pfS" class="alt"></p>
+    <button id="pfX" class="link" style="display:block;margin:0 auto">Not now</button>
+  </div></div>
+<div id="yt" hidden><div id="ytp"></div></div>
+  <div id="grain" aria-hidden="true"></div>
+  <div id="load"><span>Tuning in…</span></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const D=[
+{v:'wQA59IkCF5I',d:236,t:1,n:'Rishikesh',c:'India',la:30.119,lo:78.316,tz:'Asia/Kolkata',g:'bt',a:'The Beatles',s:'Dear Prudence',y:1968,
+p:'Yoga capital of the world. The Ganga runs fast, cold and holy here.',
+f:'In 1968 The Beatles moved into an ashram here to learn meditation from Maharishi Mahesh Yogi, and wrote dozens of songs in a few weeks. Much of the White Album was born on this hillside.',
+w:'Prudence Farrow, Mia Farrow’s sister, meditated so hard she wouldn’t come out of her hut. John and George were sent to coax her out, and John wrote her this song.'},
+{v:'HsffxGyY4ck',d:305,t:1,n:'Mumbai',c:'India',la:18.9217,lo:72.8332,tz:'Asia/Kolkata',g:'bt',a:'The Beatles',s:'Within You Without You',y:1966,
+p:'Maximum city. Never sleeps, never queues, never stops talking.',
+f:'In 1966 George Harrison checked into the Taj Mahal Palace hotel as “Mr Sam Wells”, wearing a new moustache as a disguise, to study sitar with Ravi Shankar. The press found him anyway.',
+w:'Those lessons rewired his songwriting. His Indian-classical piece on Sgt. Pepper came straight out of them.'},
+{v:'gEYqSorzOZs',d:518,t:1,n:'Dal Lake, Kashmir',c:'India',la:34.115,lo:74.86,tz:'Asia/Kolkata',g:'lz',a:'Led Zeppelin',s:'Kashmir',y:1973,
+p:'Called paradise on earth, and the lake has the receipts.',
+f:'Dal Lake is famous for its houseboats because under the Maharaja’s rule the British weren’t allowed to buy land here. So they built luxury homes that float.',
+w:'Zeppelin’s epic is named after Kashmir, but nobody in the band had been here. Robert Plant wrote it on an endless single-track road through the desert of southern Morocco.'},
+{v:'ksZTYRqr444',d:169,t:1,n:'Essaouira',c:'Morocco',la:31.5085,lo:-9.7595,tz:'Africa/Casablanca',g:'jh',a:'Jimi Hendrix',s:'Castles Made of Sand',y:1969,
+p:'Windy Atlantic port. Blue boats, gulls, Gnawa drums at night.',
+f:'Locals will tell you Hendrix wrote Castles Made of Sand here. He did visit in 1969, but the song came out in 1967, two years before he arrived.',
+w:'The town loved the myth too much to let it go. And honestly the song fits: sand, sea wind, everything washing away.'},
+{v:'5eHkjPCGXKQ',d:147,t:1,n:'Reykjavík',c:'Iceland',la:64.1466,lo:-21.9426,tz:'Atlantic/Reykjavik',g:'lz',a:'Led Zeppelin',s:'Immigrant Song',y:1970,
+p:'Tiny capital, huge sky, and everyone is somebody’s cousin.',
+f:'Icelanders are so closely related that someone built an app where two people bump their phones to see how related they are before things go any further on a date.',
+w:'Zeppelin played Reykjavík in June 1970. Plant went home and wrote this war cry about Viking longships.'},
+{v:'oC-9aEf0Q-A',d:258,t:1,n:'Bron-Yr-Aur, Wales',c:'United Kingdom',la:52.592,lo:-3.852,tz:'Europe/London',g:'lz',a:'Led Zeppelin',s:'Bron-Y-Aur Stomp',y:1970,
+p:'Green Welsh hills. More sheep than people, more rain than both.',
+f:'The town below, Machynlleth, hosted a Welsh parliament in 1404 under Owain Glyndŵr, the last native Welshman to claim the title Prince of Wales.',
+w:'In 1970 Page and Plant hid in a cottage on the hill with no electricity or running water, and wrote much of Led Zeppelin III there.'},
+{v:'FFDYuO53BUk',d:429,t:1,n:'Headley Grange',c:'England',la:51.114,lo:-0.821,tz:'Europe/London',g:'lz',a:'Led Zeppelin',s:'When the Levee Breaks',y:1971,
+p:'Sleepy Hampshire village, slightly haunted-looking stone house.',
+f:'The house was built in 1795 as a workhouse for the poor. In 1830 rioting farm workers stormed it during the Swing Riots.',
+w:'Zeppelin rented it in 1971. John Bonham’s drums were set up in the echoing stairwell hall, which gave this song its giant, earth-shaking thud.'},
+{v:'1t4KLOm7pO0',d:632,t:1,n:'Rhodes',c:'Greece',la:36.4349,lo:28.2176,tz:'Europe/Athens',g:'lz',a:'Led Zeppelin',s:'Achilles Last Stand',y:1975,
+p:'Greek sun island with medieval walls and a missing giant.',
+f:'The Colossus of Rhodes, a bronze giant and one of the Seven Wonders, stood for only about 54 years before an earthquake knocked it over. The pieces lay on the ground for centuries.',
+w:'Robert Plant crashed a car here in 1975 and shattered his ankle. He sang the next album, Presence, from a wheelchair. This 10-minute gallop opens it.'},
+{v:'3pVQj2v7tBI',d:341,n:'Montreux',c:'Switzerland',la:46.4312,lo:6.9107,tz:'Europe/Zurich',g:'cu',a:'Deep Purple',s:'Smoke on the Water',y:1971,
+p:'Swiss lakeside calm. Usually far too calm.',
+f:'In December 1971 a fan fired a flare gun during a Frank Zappa concert at the Montreux Casino. The whole building burned to the ground.',
+w:'Deep Purple watched the smoke roll across Lake Geneva from their hotel and turned it into the riff every guitar beginner learns first.'},
+{v:'OF4rw3LOfqY',d:1413,t:1,n:'Pompeii',c:'Italy',la:40.751,lo:14.4953,tz:'Europe/Rome',g:'pf',a:'Pink Floyd',s:'Echoes',y:1971,
+p:'Frozen in 79 AD. Still gets visitors every single day.',
+f:'When Vesuvius erupted, one bakery’s oven was full. Archaeologists found 81 loaves of bread inside, carbonised but still in the oven, almost 2,000 years later.',
+w:'In 1971 Pink Floyd filmed Live at Pompeii in the ancient amphitheatre with no audience at all, only the crew. Echoes was the centrepiece.'},
+{v:'k5nbjLTt48Q',d:584,t:1,n:'Venice',c:'Italy',la:45.4336,lo:12.34,tz:'Europe/Rome',g:'pf',a:'Pink Floyd',s:'Comfortably Numb (Live in Venice, 1989)',y:1989,
+p:'A city on water that is permanently over capacity.',
+f:'In 1989 Pink Floyd played a free show on a floating stage in front of St Mark’s for about 200,000 people. The mess was so bad the mayor and the entire city council resigned.',
+w:'This is the actual Venice performance from that night, Gilmour’s solo bouncing off the palaces and the lagoon.'},
+{v:'Ey8gm1W-e1Y',d:239,t:1,n:'Potsdamer Platz, Berlin',c:'Germany',la:52.5096,lo:13.376,tz:'Europe/Berlin',g:'pf',a:'Pink Floyd',s:'Another Brick in the Wall, Pt. 2',y:1979,
+p:'Never sleeps, never dresses up, never apologises.',
+f:'In 1990, while sweeping the old death strip here for a concert, crews dug up a cache of munitions and an SS bunker nobody knew existed.',
+w:'Eight months after the Wall fell, Roger Waters staged The Wall on that strip for hundreds of thousands of people, with Cyndi Lauper singing this one, then knocked down a giant prop wall. Here is the original.'},
+{v:'ZUEGeWYWbuU',d:686,t:1,n:'Battersea Power Station',c:'London',la:51.4818,lo:-0.1446,tz:'Europe/London',g:'pf',a:'Pink Floyd',s:'Pigs (Three Different Ones)',y:1976,
+p:'Four chimneys, one skyline, a building that looks like an upside-down table.',
+f:'In December 1976 a 40-foot inflatable pig broke loose during a photo shoot here and drifted into Heathrow’s flight path. Pilots were warned. It came down on a farm in Kent.',
+w:'The shoot was for the cover of Animals, and the pig belongs to this song.'},
+{v:'_396y7Vk9NA',d:170,t:1,n:'London Planetarium',c:'London',la:51.5229,lo:-0.1546,tz:'Europe/London',g:'pf',a:'Pink Floyd',s:'Breathe (In the Air)',y:1973,
+p:'Baker Street: a fictional detective and a real starry dome.',
+f:'EMI launched The Dark Side of the Moon here in 1973 with a playback under the stars. Only Rick Wright turned up. The other three sent life-size cardboard cutouts.',
+w:'Breathe is the first real song the journalists heard, right after the heartbeat intro, as the dome went dark.'},
+{v:'oolpPmuK2I8',d:260,t:1,n:'Abbey Road',c:'London',la:51.532,lo:-0.1778,tz:'Europe/London',g:'bt',a:'The Beatles',s:'Come Together',y:1969,
+p:'The world’s most photographed zebra crossing, and the drivers hate it.',
+f:'The crossing is a protected heritage site. In 2010 it became the first zebra crossing ever given listed-building status in England.',
+w:'The cover photo was shot here in about ten minutes while a policeman held up traffic. Come Together opens that album.'},
+{v:'Sbfvfg_1E8Y',d:227,n:'3 Savile Row',c:'London',la:51.5105,lo:-0.1404,tz:'Europe/London',g:'bt',a:'The Beatles',s:'Get Back (Rooftop Performance)',y:1969,
+p:'The tailors’ street. Suits, quiet money, one famous roof.',
+f:'On 30 January 1969 The Beatles played their last ever live show on the roof of their Apple office here. After about 42 minutes the police came up and stopped it.',
+w:'This is the rooftop take itself. They played Get Back three times. At the end John joked that he hoped they’d passed the audition.'},
+{v:'cbG7HEEPE1o',d:171,t:1,n:'23 Brook Street',c:'London',la:51.5126,lo:-0.1477,tz:'Europe/London',g:'jh',a:'Jimi Hendrix',s:'Purple Haze',y:1968,
+p:'Posh Mayfair. Doormen, galleries, and two dead geniuses next door to each other.',
+f:'Hendrix lived at No. 23 from 1968. Next door at No. 25, the composer Handel had lived and died about 210 years earlier. Today both flats are one museum.',
+w:'Hendrix wrote Purple Haze in London in 1966. The city made him a star before America caught on.'},
+{v:'xUNqsfFUwhY',d:186,n:'Ewhurst, Surrey',c:'England',la:51.155,lo:-0.443,tz:'Europe/London',g:'bt',a:'The Beatles',s:'Here Comes the Sun',y:1969,
+p:'Leafy English countryside. Hedges, lanes, very good gardens.',
+f:'In spring 1969 George Harrison skipped a dull Apple business meeting and wandered around Eric Clapton’s garden here with a borrowed acoustic guitar.',
+w:'That bunked-off sunny afternoon became Here Comes the Sun.'},
+{v:'vfxQ1oDiEJM',d:181,t:1,n:'Penny Lane, Liverpool',c:'England',la:53.3896,lo:-2.915,tz:'Europe/London',g:'bt',a:'The Beatles',s:'Penny Lane',y:1967,
+p:'Port city. Funniest people in Britain, and they will tell you so.',
+f:'Fans stole the Penny Lane street signs so often that the council gave up and painted the name straight onto the walls.',
+w:'Paul wrote it about this exact patch of Liverpool: the barber, the bank, the roundabout shelter.'},
+{v:'6Wn2AfSpso4',d:448,t:1,n:'Grantchester, Cambridge',c:'England',la:52.18,lo:0.1,tz:'Europe/London',g:'pf',a:'Pink Floyd',s:'Grantchester Meadows',y:1969,
+p:'Punts, meadows, very clever people being lazy on purpose.',
+f:'Syd Barrett, Pink Floyd’s founding genius, left music behind and spent the last three decades of his life quietly in Cambridge as plain Roger, painting and gardening.',
+w:'Roger Waters wrote this about the fields just outside town, birdsong and all. Listen for the fly at the end.'},
+{v:'mjNYO-OI2Fo',d:224,t:1,n:'Saint-Tropez',c:'France',la:43.2692,lo:6.6389,tz:'Europe/Paris',g:'pf',a:'Pink Floyd',s:'San Tropez',y:1971,
+p:'Fishing village turned yacht car park.',
+f:'Legend says the town’s namesake saint was beheaded under Emperor Nero and set adrift in a boat with a rooster and a dog, and washed up here. The town still throws him a festival every May.',
+w:'Pink Floyd wrote a lazy, jazzy postcard to the Riviera for Meddle in 1971. The odd one out in their catalogue, and that’s the point.'},
+{v:'rtJzT59WRVY',d:134,n:'Hamburg',c:'Germany',la:53.5497,lo:9.9585,tz:'Europe/Berlin',g:'bt',a:'The Beatles',s:'Ain’t She Sweet',y:1961,
+p:'Rough port city with a red-light district and a stage-hardened heart.',
+f:'In 1960 George was deported for being 17 and playing clubs after curfew. Paul and Pete Best were deported too, after a small fire in the grim room behind a cinema screen where they slept.',
+w:'Hamburg is where the Beatles learned to play hard. This, with John singing, was recorded here in 1961.'},
+{v:'YmN9oHa3ZIQ',d:212,t:1,n:'Cologne',c:'Germany',la:50.9413,lo:6.9583,tz:'Europe/Berlin',g:'cu',a:'Can',s:'Vitamin C',y:1972,
+p:'Beer in tiny glasses, carnival madness, a cathedral that owns the skyline.',
+f:'Cologne Cathedral took 632 years to finish. For about 400 of those years a medieval wooden crane sat on top of the half-built tower and became part of the skyline.',
+w:'Can formed here in 1968 and turned krautrock into hypnotic, looping psychedelia. This is the gateway track.'},
+{v:'p21cV7vgZvg',d:280,t:1,n:'Munich',c:'Germany',la:48.137,lo:11.575,tz:'Europe/Berlin',g:'fm',a:'Fleetwood Mac',s:'The Green Manalishi',y:1970,
+p:'Beer halls, fast cars, and the Alps on a clear day.',
+f:'In 1970 Fleetwood Mac founder Peter Green went to a party at a commune outside Munich and was given LSD. His bandmates say he was never the same again.',
+w:'His last single with the band is about the demons that chased him. Pure dread on tape.'},
+{v:'90M60PzmxEE',d:229,t:1,n:'Robledo de Chavela',c:'Spain',la:40.4314,lo:-4.2481,tz:'Europe/Madrid',g:'bt',a:'The Beatles',s:'Across the Universe',y:2008,
+p:'A sleepy Spanish village with giant ears pointed at the stars.',
+f:'On 4 February 2008 NASA beamed a Beatles song from a 70-metre dish here toward Polaris, the North Star. It arrives around the year 2439.',
+w:'The song was Across the Universe, chosen for the title. Paul McCartney asked NASA to send his love to the aliens.'},
+{v:'lJZTgynPGT8',d:435,t:1,n:'Père Lachaise, Paris',c:'France',la:48.8614,lo:2.3933,tz:'Europe/Paris',g:'dr',a:'The Doors',s:'Riders on the Storm',y:1971,
+p:'Romance, rudeness and excellent bread.',
+f:'Jim Morrison is buried here, and his grave is one of the most visited in a cemetery packed with famous dead. Someone stole the bust off his headstone in 1988.',
+w:'One of the last songs the Doors recorded with him, before he moved to Paris and died here in 1971.'},
+{v:'upm7qgomnp0',d:307,n:'Cappadocia',c:'Turkey',la:38.6431,lo:34.8289,tz:'Europe/Istanbul',g:'bb',a:'Ben Böhmer & Romain Garcia',s:'Cappadocia',y:2020,
+p:'Fairy chimneys, cave hotels, hundreds of balloons at sunrise.',
+f:'In 1963 a man knocking down a wall in his house found a tunnel. It led into Derinkuyu, an ancient underground city many storeys deep, big enough to hide thousands of people and their animals.',
+w:'In 2020 Ben Böhmer played a sunrise live set from a hot-air balloon above these valleys and debuted a track made for the flight.'},
+{v:'0Pp-gFT5uDk',d:417,t:1,n:'Giza',c:'Egypt',la:29.9792,lo:31.1342,tz:'Africa/Cairo',g:'gd',a:'Grateful Dead & Hamza El Din',s:'Ollin Arageed',y:1978,
+p:'Desert, history, and the most stared-at triangles on Earth.',
+f:'In September 1978 the Grateful Dead played three nights at the foot of the Great Pyramid. They wired a speaker into the King’s Chamber to use its echo, and on the last night a total lunar eclipse happened mid-show.',
+w:'Nubian oud master Hamza El Din joined them on stage. This recording is from the eclipse night itself.'},
+{v:'RjlvdcBAKdg',d:314,n:'Lagos',c:'Nigeria',la:6.5244,lo:3.3792,tz:'Africa/Lagos',g:'bt',a:'Paul McCartney & Wings',s:'Band on the Run',y:1973,
+p:'Africa’s loudest, fastest megacity.',
+f:'In 1973 Paul and Linda McCartney were robbed at knifepoint here. The thieves took a bag holding the handwritten lyrics and demo tapes for the album they had come to record.',
+w:'They rebuilt the songs from memory and made the album here anyway. It became one of the biggest records of the decade.'},
+{v:'8scSwaKbE64',d:164,n:'Manila',c:'Philippines',la:14.5995,lo:120.9842,tz:'Asia/Manila',g:'bt',a:'The Beatles',s:'Nowhere Man',y:1966,
+p:'Jeepneys, karaoke, and a serious sweet tooth.',
+f:'In 1966 The Beatles didn’t show up to a palace breakfast with First Lady Imelda Marcos. The next day their security vanished and they were shoved around at the airport, hauling their own gear.',
+w:'Nowhere Man was in the set in Manila. Weeks after this trip they quit touring for good.'},
+{v:'v1HDt1tknTc',d:146,n:'Adelaide',c:'Australia',la:-34.9285,lo:138.6007,tz:'Australia/Adelaide',g:'bt',a:'The Beatles',s:'I Want to Hold Your Hand',y:1964,
+p:'Churches, wine country, and a famously calm city.',
+f:'In June 1964 an estimated 300,000 people lined the streets to welcome The Beatles here, the biggest crowd of their whole career. In this calm little city.',
+w:'Ringo was sick, so stand-in drummer Jimmie Nicol played the shows. This was the song the city lost its mind over.'},
+{v:'qFfnlYbFEiE',d:375,t:1,n:'Olinda, Maui',c:'Hawaii, USA',la:20.8126,lo:-156.2827,tz:'Pacific/Honolulu',g:'jh',a:'Jimi Hendrix',s:'Voodoo Child (Slight Return) (Live in Maui)',y:1970,
+p:'Volcano island. Time runs on island time.',
+f:'In 1970 Hendrix played a free show on a cattle ranch on the slopes of Haleakalā volcano. The crowd was seated in sections by star sign.',
+w:'This is the recording from that volcano slope. A few weeks later he was gone.'},
+{v:'sqBuIi3DlLY',d:470,t:1,n:'Monterey',c:'California, USA',la:36.59,lo:-121.877,tz:'America/Los_Angeles',g:'jh',a:'Jimi Hendrix',s:'Wild Thing (Live at Monterey)',y:1967,
+p:'Foggy coast, sea lions, Steinbeck’s town.',
+f:'At the 1967 Monterey Pop Festival Hendrix knelt over his guitar, squirted lighter fluid on it and set it on fire. It was his first big show in America.',
+w:'This is the actual Monterey recording; the fire comes at the end. He had flipped a coin with Pete Townshend to decide who went on first.'},
+{v:'tUXxSIUYyYQ',d:321,t:1,n:'Haight-Ashbury',c:'San Francisco, USA',la:37.7699,lo:-122.4469,tz:'America/Los_Angeles',g:'ja',a:'Jefferson Airplane',s:'White Rabbit',y:1967,
+p:'Painted houses, tie-dye, and a lot of nostalgia.',
+f:'In October 1967, after the Summer of Love, locals held a mock funeral called the Death of the Hippie and carried a coffin through the streets to declare the scene over.',
+w:'Jefferson Airplane were the neighbourhood’s house band. Grace Slick’s song is Alice in Wonderland on a trip.'},
+{v:'RD4TFzkY5F0',d:175,t:1,n:'Altamont',c:'California, USA',la:37.7436,lo:-121.5733,tz:'America/Los_Angeles',g:'ja',a:'Jefferson Airplane',s:'Somebody to Love',y:1969,
+p:'Windy hills, wind turbines, a racetrack with a dark past.',
+f:'At the 1969 Altamont festival the Hells Angels were hired as security. During Jefferson Airplane’s set, an Angel knocked singer Marty Balin unconscious on stage.',
+w:'Their biggest hit, from the band that was on stage the day the sixties dream turned dark.'},
+{v:'MTIkFwMuiTw',d:224,n:'Sausalito',c:'California, USA',la:37.8591,lo:-122.4853,tz:'America/Los_Angeles',g:'fm',a:'Fleetwood Mac',s:'Go Your Own Way',y:1976,
+p:'Houseboats, bay fog, a postcard view of San Francisco.',
+f:'Fleetwood Mac made Rumours in a studio here in 1976 while both couples in the band were breaking up, and kept writing songs about each other.',
+w:'Lindsey wrote this breakup song about Stevie, and Stevie sings on it.'},
+{v:'iNilmUzcB0s',d:182,t:1,n:'Venice Beach',c:'Los Angeles, USA',la:33.985,lo:-118.4695,tz:'America/Los_Angeles',g:'dr',a:'The Doors',s:'Moonlight Drive',y:1965,
+p:'Skateboards, muscles, palm trees, organised chaos.',
+f:'Venice was built in 1905 as a copy of the Italian one, with real canals and gondolas. Most of the canals were filled in for roads in 1929.',
+w:'In 1965 Jim Morrison sang this to Ray Manzarek on the sand here. That conversation started The Doors.'},
+{v:'V6XSijqFA-g',d:170,t:1,n:'Laurel Canyon',c:'Los Angeles, USA',la:34.1076,lo:-118.3767,tz:'America/Los_Angeles',g:'dr',a:'The Doors',s:'Love Street',y:1968,
+p:'Winding canyon above Hollywood, the old neighbourhood of folk-rock royalty.',
+f:'In the late sixties Joni Mitchell, Frank Zappa and half of folk rock lived within a few streets here. Crosby, Stills and Nash first sang together in a canyon living room.',
+w:'Jim Morrison lived here with Pamela Courson, near the Canyon Country Store. This song is about their street, and the store is still open.'},
+{v:'sCqmMKwPqlg',d:210,n:'Joshua Tree',c:'California, USA',la:33.9839,lo:-116.1651,tz:'America/Los_Angeles',g:'ea',a:'Eagles',s:'My Man',y:1974,
+p:'Desert of strange trees, giant boulders and very clear stars.',
+f:'When Gram Parsons died here in 1973, his friends stole his body from the airport and tried to cremate it in the desert, as he had wanted. They were fined for stealing the coffin.',
+w:'Eagles guitarist Bernie Leadon had played with Parsons in the Flying Burrito Brothers. He wrote this as a goodbye.'},
+{v:'32Oc2d_3yEk',d:212,n:'Winslow',c:'Arizona, USA',la:35.0242,lo:-110.6974,tz:'America/Phoenix',g:'ea',a:'Eagles',s:'Take It Easy',y:1972,
+p:'Small Route 66 town that turned one line in a song into a whole economy.',
+f:'A short drive away is Meteor Crater, a hole over a kilometre wide punched by a space rock about 50,000 years ago. Apollo astronauts trained in it.',
+w:'The song name-drops a street corner in Winslow, so the town built a park on that corner, with a statue.'},
+{v:'BciS5krYL80',d:392,n:'Todos Santos',c:'Mexico',la:23.4464,lo:-110.2265,tz:'America/Mazatlan',g:'ea',a:'Eagles',s:'Hotel California',y:2017,
+p:'Surf, mangoes and painters at the tip of Baja.',
+f:'A small hotel here is called Hotel California. In 2017 the Eagles sued it for implying it inspired the song, even though it had the name first, in 1950. They settled in 2018.',
+w:'The song is about LA excess, not Mexico. The hotel kept its name anyway.'},
+{v:'YIVpHNEPzDM',d:147,t:1,n:'Austin',c:'Texas, USA',la:30.2617,lo:-97.7451,tz:'America/Chicago',g:'cu',a:'13th Floor Elevators',s:'You’re Gonna Miss Me',y:1966,
+p:'Live music capital, proudly weird about it.',
+f:'About 1.5 million bats live under the Congress Avenue Bridge and pour out at dusk, the biggest urban bat colony in North America.',
+w:'Austin’s 13th Floor Elevators were among the first bands to put the word psychedelic in an album title, in 1966. This is their wild single.'},
+{v:'JdkjMAoi19U',d:710,t:1,n:'Bethel, New York',c:'USA',la:41.7006,lo:-74.88,tz:'America/New_York',g:'sa',a:'Santana',s:'Soul Sacrifice (Live at Woodstock)',y:1969,
+p:'Quiet farm country. Woodstock wasn’t in Woodstock; it was here.',
+f:'Backstage, Jerry Garcia gave Carlos Santana a psychedelic, thinking he wouldn’t play for hours. He was sent on almost straight away, and on stage his guitar neck turned into a snake.',
+w:'This is the Woodstock recording: the electric snake, wrestled in front of hundreds of thousands. It made Santana famous.'},
+{v:'o0MgyH_WKNk',d:350,t:1,n:'Midtown Manhattan',c:'New York, USA',la:40.7561,lo:-73.9813,tz:'America/New_York',g:'ja',a:'Jefferson Airplane',s:'The House at Pooneil Corners',y:1968,
+p:'Everyone is in a hurry and nobody looks up.',
+f:'In November 1968 Jefferson Airplane played an unannounced show on a hotel roof here for a Jean-Luc Godard film. Police shut it down and actor Rip Torn got arrested. Two months before the Beatles’ rooftop gig.',
+w:'This is the song they blasted at the morning traffic.'},
+{v:'NFeUko-lQHg',d:148,t:1,n:'Miami',c:'Florida, USA',la:25.7277,lo:-80.2339,tz:'America/New_York',g:'dr',a:'The Doors',s:'Break On Through (To the Other Side)',y:1969,
+p:'Sun, neon, and very loud nights.',
+f:'Jim Morrison was arrested and convicted after a chaotic Doors show here in 1969. He died before his appeal was heard. In 2010 Florida pardoned him, 39 years after his death.',
+w:'The Doors’ mission statement, and pretty much what he was trying to do that night.'},
+{v:'ETqMNQw-a9M',d:221,t:1,n:'São Paulo',c:'Brazil',la:-23.5505,lo:-46.6333,tz:'America/Sao_Paulo',g:'cu',a:'Os Mutantes',s:'Panis et Circenses',y:1968,
+p:'A concrete jungle the size of a country, with a serious pizza obsession.',
+f:'In 2007 the city banned outdoor advertising. About 15,000 billboards came down almost overnight.',
+w:'Os Mutantes came from here and made Brazil’s wildest psychedelia under a military dictatorship. This is their trippiest classic.'},
+{v:'FIwCNpmZ10M',d:302,n:'Madison Square Garden',c:'New York, USA',la:40.7505,lo:-73.9934,tz:'America/New_York',g:'bt',a:'George Harrison',s:'Bangla Desh (Live)',y:1971,
+p:'The arena in the middle of everything, sitting right on top of a train station.',
+f:'In 1971 Ravi Shankar asked George Harrison to help refugees from the war in Bangladesh. Within weeks Harrison put on two shows here, the first giant charity rock concert. Nobody knew if Bob Dylan would play until he walked on stage.',
+w:'Harrison wrote this song for the cause and closed the show with it. This is the recording from that night.'},
+{v:'TSpiwK5fig0',d:128,n:'Ed Sullivan Theater',c:'New York, USA',la:40.7638,lo:-73.9832,tz:'America/New_York',g:'bt',a:'The Beatles',s:'All My Loving',y:1964,
+p:'Broadway: neon, tourists, and a theatre that changed television.',
+f:'On 9 February 1964 about 73 million Americans watched The Beatles play live on The Ed Sullivan Show here, one of the biggest TV audiences in history at the time.',
+w:'This was the first song they played that night. Beatlemania in America starts here.'},
+{v:'sooTnWOZz-U',d:224,t:1,n:'Bethel, New York',c:'USA',la:41.7012,lo:-74.8792,tz:'America/New_York',g:'jh',a:'Jimi Hendrix',s:'Star Spangled Banner (Live at Woodstock)',y:1969,
+p:'Same farm, the morning after: mud, trash, and the last people standing.',
+f:'Hendrix was booked to close Woodstock, but delays pushed his set to Monday morning. Most of the crowd had already gone home, so he played to a fraction of the hundreds of thousands who came.',
+w:'His feedback-and-air-raid take on the US anthem from that morning became one of the defining protest moments of the sixties.'},
+{v:'6bcXwF58PUA',d:1334,t:1,n:'Isle of Wight',c:'England',la:50.674,lo:-1.53,tz:'Europe/London',g:'jh',a:'Jimi Hendrix',s:'Machine Gun (Live at the Isle of Wight)',y:1970,
+p:'Sleepy island of seaside towns, sailing boats and retirees.',
+f:'In 1970 a festival here drew an estimated 600,000 or more people, bigger than Woodstock. Parliament then passed a law to stop gatherings that huge on the island happening again.',
+w:'It was Hendrix’s last big show; he died less than three weeks later. This is the recording from that set.'},
+{v:'FeJ_9Q8JUlc',d:581,t:1,n:'UFO Club, London',c:'London',la:51.5175,lo:-0.1318,tz:'Europe/London',g:'pf',a:'Pink Floyd',s:'Interstellar Overdrive',y:1966,
+p:'Tottenham Court Road: gadget shops by day, once the heart of the underground by night.',
+f:'London’s first psychedelic club opened in 1966 in the basement of an Irish dance hall. Pink Floyd were the house band, playing under liquid light shows.',
+w:'This long freak-out was their signature jam there, with Syd Barrett steering it into space.'},
+{v:'nJhrdtyyxac',d:432,t:1,n:'The Moon',c:'Sea of Tranquility',moon:1,la:0,lo:999,tz:'',g:'pf',a:'Pink Floyd',s:'Moonhead',y:1969,
+p:'No air, no time zone, one very famous footprint.',
+f:'On the night Apollo 11 landed in July 1969, BBC TV cut away to a studio where Pink Floyd improvised a live space jam for a Moon special. It stayed officially unreleased until 2016.',
+w:'That jam got the name Moonhead. Pink Floyd soundtracked humanity’s first night on the Moon, live on TV.'},
+{v:'JcfgJrHo9XA',d:329,t:1,n:'Hyde Park',c:'London',la:51.5065,lo:-0.169,tz:'Europe/London',g:'pf',a:'Pink Floyd',s:'Set the Controls for the Heart of the Sun',y:1968,
+p:'London’s giant green lung, with a lake called the Serpentine curling through it.',
+f:'On 29 June 1968 Pink Floyd headlined the first free rock concert ever held here: about 15,000 people on the grass, and DJ John Peel listening from a rowing boat out on the Serpentine. In 2005 they reunited in this same park for Live 8, the last time all four ever played together.',
+w:'From the album that had come out the day before and got its first airing on this lawn. A slow cosmic drift built for lying in the grass.'},
+{v:'5wth9BScmGY',d:470,t:1,n:'Zabriskie Point, Death Valley',c:'California, USA',la:36.4207,lo:-116.8101,tz:'America/Los_Angeles',g:'pf',a:'Pink Floyd',s:'Us and Them',y:1973,
+p:'Badlands of gold and chocolate clay, one of the hottest, driest places on Earth.',
+f:'Director Michelangelo Antonioni named a whole film after this viewpoint and hired Pink Floyd to score it. He rejected a gorgeous piano piece by Rick Wright for being too sad, saying it made him think of church. Floyd kept it, and it became Us and Them on The Dark Side of the Moon.',
+w:'The song a director threw away in 1969, which then went out on one of the biggest-selling albums ever made. Play it facing the desert.'},
+{v:'61ZN6guk8Ls',d:200,t:1,n:'Ibiza',c:'Spain',la:38.9067,lo:1.4206,tz:'Europe/Madrid',g:'pf',a:'Pink Floyd',s:'Ibiza Bar',y:1969,
+p:'Before the superclubs: a quiet white island on the hippie trail.',
+f:'Barbet Schroeder shot his 1969 film More here, about young drifters coming apart in the island sun. He hired Pink Floyd, who knocked out the whole soundtrack in about eight days. It was their first album with no Syd Barrett at all.',
+w:'They named a song after the island. Rough, loud and sunburnt.'},
+{v:'RTh7AIYdfu4',d:288,t:1,n:'Baikonur Cosmodrome',c:'Kazakhstan',la:45.9646,lo:63.3052,tz:'Asia/Qyzylorda',g:'pf',a:'Pink Floyd',s:'Learning to Fly (Live)',y:1988,
+p:'Steppe so flat and empty that it was built to throw people into the sky.',
+f:'In November 1988 David Gilmour and Nick Mason came here for the Soyuz TM-7 launch. The cosmonauts took a cassette of Floyd’s new live album, Delicate Sound of Thunder, leaving the plastic case behind to save weight, and played it in orbit. Gilmour claimed it was the first rock music ever played in space.',
+w:'This exact live recording rode that rocket. Learning to fly, literally.'},
+{v:'4K6cvc27_CE',d:335,t:1,n:'Warner Bros. lot, Burbank',c:'California, USA',la:34.149,lo:-118.3366,tz:'America/Los_Angeles',g:'pf',a:'Pink Floyd',s:'Wish You Were Here',y:1975,
+p:'Hollywood’s back lot: fake streets and fake towns, but the fire is real.',
+f:'The Wish You Were Here cover, two businessmen shaking hands with one of them on fire, was shot here. Stuntman Ronnie Rondell was really set alight, take after take, about 15 times. Then the wind turned, the flames swung into his face and burned off part of his moustache, and he called it a day.',
+w:'The burning handshake is about the music business burning artists. This is the title track of that album.'},
+{v:'NNa1RcqeRcM',d:252,t:1,n:'Alexandra Palace',c:'London',la:51.5942,lo:-0.1309,tz:'Europe/London',g:'pf',a:'Pink Floyd',s:'Astronomy Domine',y:1967,
+p:'A Victorian “People’s Palace” on a hill over north London, with a huge rose window.',
+f:'At the 14 Hour Technicolor Dream on 29 April 1967, Pink Floyd went on last, just as dawn came through the rose window. John Lennon had seen the event on the TV news while tripping at home, called his driver and came down to join the crowd.',
+w:'The opening track of their debut, The Piper at the Gates of Dawn. They really did play at dawn.'},
+{v:'0bcIjILqORM',d:335,t:1,n:'Copenhagen',c:'Denmark',la:55.6761,lo:12.5683,tz:'Europe/Copenhagen',g:'lz',a:'Led Zeppelin',s:'Whole Lotta Love',y:1969,
+p:'Bicycles, harbour light and some very old aristocrats.',
+f:'Countess Eva von Zeppelin, a descendant of the airship inventor, hated a rock band using her family name. She called them shrieking monkeys and threatened to sue. So on 28 February 1970 the biggest band on Earth played Copenhagen billed as The Nobs.',
+w:'Their monster hit on that tour. Imagine it announced as a Nobs song.'},
+{v:'SRQ7-eSGBWc',d:221,t:1,n:'Tampa',c:'Florida, USA',la:27.9759,lo:-82.5033,tz:'America/New_York',g:'lz',a:'Led Zeppelin',s:'Rock and Roll',y:1971,
+p:'Florida heat, a Gulf breeze and a city that likes a loud night.',
+f:'On 5 May 1973 Led Zeppelin drew 56,800 people to Tampa Stadium. That beat the Beatles’ 1965 Shea Stadium crowd and set a new US record for a single act. The Beatles were dethroned in a football stadium in Florida.',
+w:'Pure stadium-shaking Zeppelin, the sort of song that breaks records.'},
+{v:'TRt4hQs3nH0',d:460,t:1,n:'Giant’s Causeway',c:'Northern Ireland',la:55.2408,lo:-6.5116,tz:'Europe/London',g:'lz',a:'Led Zeppelin',s:'The Rain Song',y:1973,
+p:'Forty thousand hexagonal basalt columns, like a giant’s staircase into the sea.',
+f:'The Houses of the Holy cover was shot here over ten freezing, rainy days in 1972. All those climbing children were really just two, siblings Stefan and Samantha Gates, multiplied in the darkroom. Stefan didn’t hear the album until 2010, when he came back here to play it.',
+w:'From that album. Ten days of rain on these rocks, so it has to be The Rain Song.'},
+{v:'jswVIOU62A4',d:337,t:1,n:'96–98 St Mark’s Place',c:'New York, USA',la:40.7273,lo:-73.9846,tz:'America/New_York',g:'lz',a:'Led Zeppelin',s:'Trampled Under Foot',y:1975,
+p:'East Village grit: tattoo shops, punks, ramen and history on every stoop.',
+f:'These two tenements are the Physical Graffiti cover, with one floor cut out so they fit the sleeve. Six years later the Rolling Stones filmed their Waiting on a Friend video on the very same stoop.',
+w:'Straight off Physical Graffiti: a funky street-level stomp for a street-level cover.'},
+{v:'1bp5utJ4wrM',d:192,t:1,n:'The O2, Greenwich',c:'London',la:51.503,lo:0.0032,tz:'Europe/London',g:'lz',a:'Led Zeppelin',s:'Good Times Bad Times (Live at the O2)',y:2007,
+p:'A giant white tent on the Thames, almost exactly on the zero line of longitude.',
+f:'For their one-night reunion on 10 December 2007, about 20 million people applied for roughly 18,000 tickets, a Guinness record for ticket demand. Jimmy Page had broken a finger falling in his garden, so the whole show was pushed back two weeks.',
+w:'They opened that night with this: the first song on their first album.'},
+{v:'4zNEUoxyP_Q',d:268,t:1,n:'Slip Disc, Colaba',c:'Mumbai, India',la:18.917,lo:72.8302,tz:'Asia/Kolkata',g:'lz',a:'Led Zeppelin',s:'Friends (Bombay Orchestra)',y:1972,
+p:'Colaba nights: sea air, old Bombay and the Taj lit up on the harbour.',
+f:'In October 1972 Page and Plant walked from the Taj hotel to a tiny club called Slip Disc, and the bouncer turned them away because hippies weren’t allowed. A regular recognised them and got them in. Then they jammed with the house band, with Plant on drums.',
+w:'On the same trip they recorded this with veteran Bollywood session players. Zeppelin with a Bombay string section.'},
+{v:'lOWrScjXMRE',d:154,n:'Shea Stadium',c:'New York, USA',la:40.7571,lo:-73.8458,tz:'America/New_York',g:'bt',a:'The Beatles',s:'I’m Down',y:1965,
+p:'Out in Queens by the airport, where the planes fly low.',
+f:'On 15 August 1965 The Beatles played to about 55,000 people here, the first giant stadium rock show. The screaming was so loud they couldn’t hear themselves at all, and by the last song John was playing the organ with his elbow, cracking up.',
+w:'The closer that night, the one where Lennon lost it on the keys.'},
+{v:'w-iA9-D_Mbw',d:123,n:'Candlestick Park',c:'San Francisco, USA',la:37.7136,lo:-122.3864,tz:'America/Los_Angeles',g:'bt',a:'The Beatles',s:'Long Tall Sally',y:1964,
+p:'A windy point on the Bay, famous for freezing summer nights.',
+f:'On 29 August 1966 The Beatles played what turned out to be their last real concert here, and Paul had their press officer tape it on a cassette recorder. Forty-eight years later Paul came back to play the stadium’s very last concert before it was knocked down.',
+w:'The final song of the final Beatles concert.'},
+{v:'IRF6nmqcbxo',d:152,n:'Nippon Budokan',c:'Tokyo, Japan',la:35.6933,lo:139.7498,tz:'Asia/Tokyo',g:'bt',a:'The Beatles',s:'Rock and Roll Music',y:1964,
+p:'A hall for judo and kendo beside the Imperial Palace moat.',
+f:'In 1966 The Beatles became the first rock band to play the Budokan, a hall built for martial arts. Nationalists protested and there were death threats, so Japan put about 35,000 police on the streets. Inside there were roughly three officers for every ten fans, and nobody was allowed to scream.',
+w:'They opened every Budokan show with this Chuck Berry rocker.'},
+{v:'uJDNZ_aWxrQ',d:122,n:'The Cavern Club',c:'Liverpool, England',la:53.4065,lo:-2.9878,tz:'Europe/London',g:'bt',a:'The Beatles',s:'Some Other Guy (Live at the BBC)',y:1963,
+p:'A sweaty brick cellar under an old fruit warehouse on Mathew Street.',
+f:'The Beatles played here nearly 300 times. In 1973 British Rail bought the site for a ventilation shaft for the new underground railway, filled the cellar with rubble, and then never built the shaft. The club was rebuilt in 1984 with thousands of its original bricks.',
+w:'The only film of them at the Cavern, from 1962, shows them tearing through this song.'},
+{v:'FRmJENRLAO0',d:295,n:'Queen Elizabeth Hotel',c:'Montreal, Canada',la:45.5005,lo:-73.5679,tz:'America/Toronto',g:'bt',a:'John Lennon & Plastic Ono Band',s:'Give Peace a Chance',y:1969,
+p:'A grand railway hotel in the middle of downtown Montreal.',
+f:'In 1969 John and Yoko stayed in bed in room 1742 for a week, for peace. On 1 June a local studio owner carried four microphones up to the room and they recorded this song on the spot, with Timothy Leary, Allen Ginsberg, Petula Clark and a room full of guests singing the chorus.',
+w:'Recorded in pyjamas in this hotel room. It was Lennon’s first solo single.'},
+{v:'UYeV7jLBXvA',d:338,t:1,n:'Blackburn',c:'Lancashire, England',la:53.748,lo:-2.482,tz:'Europe/London',g:'bt',a:'The Beatles',s:'A Day in the Life',y:1967,
+p:'A northern mill town of cobbles, chimneys and honest weather.',
+f:'In January 1967 John read a small newspaper item saying Blackburn had 4,000 holes in its roads. It went straight into A Day in the Life, so this town’s potholes ended up on Sgt. Pepper, the most famous album of the decade.',
+w:'The pothole count is in the last verse, right before the orchestra climbs into that enormous final chord.'},
+{v:'0ArlUSVDQIw',d:164,n:'Red Square',c:'Moscow, Russia',la:55.7539,lo:37.6208,tz:'Europe/Moscow',g:'bt',a:'The Beatles',s:'Back in the U.S.S.R.',y:1968,
+p:'Cobblestones, onion domes and the walls of the Kremlin.',
+f:'Soviet officials frowned on The Beatles for years. In May 2003 Paul McCartney finally played Red Square, a few steps from Lenin’s tomb, after a Kremlin visit where he sang Let It Be for Vladimir Putin. Putin arrived after the first Back in the U.S.S.R., and Paul played it again in the encore.',
+w:'A Beatles song about the USSR, finally sung in the middle of it.'},
+{v:'f6liGUpVuP8',d:222,n:'Long Beach Arena',c:'California, USA',la:33.765,lo:-118.189,tz:'America/Los_Angeles',g:'ea',a:'Eagles',s:'The Long Run',y:1979,
+p:'A port city south of LA: cranes, sea air and big arenas.',
+f:'On 31 July 1980, at a benefit show here, Glenn Frey and Don Felder traded threats on stage between songs all night, counting down to a fight. Felder smashed a guitar backstage and the Eagles broke up. Asked about a reunion, Don Henley said it would happen when hell froze over.',
+w:'The title track of the tour that ended right here. It turned into a long run indeed: they didn’t reunite for 14 years.'},
+{v:'po6QU0z1rSs',d:287,n:'Beverly Hills Hotel',c:'Los Angeles, USA',la:34.0816,lo:-118.4136,tz:'America/Los_Angeles',g:'ea',a:'Eagles',s:'Life in the Fast Lane',y:1976,
+p:'The pink palace on Sunset Boulevard, all palm trees and old-Hollywood secrets.',
+f:'The Hotel California cover is this hotel, shot at sunset from a cherry picker swaying 60 feet above Sunset Boulevard’s rush-hour traffic. Nobody asked the hotel’s permission. When the album exploded, the hotel’s lawyers threatened action, until it was pointed out how much the album was helping their bookings.',
+w:'From that album: the song about living too fast in exactly this zip code.'},
+{v:'mA9_Qfh1fOg',d:341,n:'The Roundhouse, Camden',c:'London',la:51.5432,lo:-0.1519,tz:'Europe/London',g:'bb',a:'Ben Böhmer',s:'Beyond Beliefs (Live at the Roundhouse)',y:2022,
+p:'A round Victorian engine shed where trains used to turn around.',
+f:'Its first ever gig, on 15 October 1966, was an all-night rave with a young Pink Floyd, who blew the feeble power supply. Paul McCartney came disguised as an Arab, Marianne Faithfull won the costume prize in a tiny nun’s habit, and there was a giant puddle of jelly. 56 years later Ben Böhmer recorded a live album on the same floor.',
+w:'From Böhmer’s Live at the Roundhouse: the room where London’s psychedelic era started.'},
+{v:'fqjNAQdJz_E',d:223,n:'Red Rocks',c:'Colorado, USA',la:39.6654,lo:-105.2057,tz:'America/Denver',g:'bb',a:'Ben Böhmer, Nils Hoffmann & Malou',s:'Breathing',y:2019,
+p:'An open-air amphitheatre between giant red sandstone slabs, about 6,450 feet up.',
+f:'In 1964 The Beatles played here and didn’t sell it out, the only show on their first US tour that didn’t. Ringo remembered the air being so thin they were taking hits from oxygen canisters. In 2023 Ben Böhmer co-headlined the place.',
+w:'Thin air, oxygen tanks. So: Breathing.'},
+{v:'9pRGoSbYHQE',d:711,t:1,n:'Whisky a Go Go',c:'West Hollywood, USA',la:34.0908,lo:-118.3856,tz:'America/Los_Angeles',g:'dr',a:'The Doors',s:'The End',y:1967,
+p:'The Sunset Strip’s most famous club, the place that invented go-go dancers in cages.',
+f:'The Doors were the house band here in 1966, until one night Jim Morrison improvised a shocking Oedipal passage in the middle of The End. The owner fired them on the spot. They had a record deal within weeks anyway.',
+w:'The song that got them thrown off this stage.'},
+{v:'HbhrgXlM5DI',d:215,t:1,n:'New Haven Arena',c:'Connecticut, USA',la:41.3083,lo:-72.9279,tz:'America/New_York',g:'dr',a:'The Doors',s:'Back Door Man',y:1967,
+p:'Yale’s home town: old brick, ivy and a very strict police department.',
+f:'On 9 December 1967 a policeman maced Jim Morrison backstage without recognising him. Mid-show Jim told the whole crowd the story and taunted the police, and they arrested him on stage. He became the first rock star ever arrested in the middle of a concert.',
+w:'He was telling the story in the middle of this song when the house lights came up.'},
+{v:'Smp6AepJIhM',d:211,t:1,n:'Fehmarn',c:'Germany',la:54.437,lo:11.196,tz:'Europe/Berlin',g:'jh',a:'The Jimi Hendrix Experience',s:'Hey Joe',y:1966,
+p:'A windy Baltic island of wheat fields, wind turbines and kite-surfers.',
+f:'On 6 September 1970, at a rain-soaked festival called Love and Peace, Jimi Hendrix played his last ever concert, walking on to boos from a crowd fed up with delays. He left by helicopter straight after, and later the Hells Angels burned the stage down. He died twelve days later.',
+w:'He played Hey Joe in that final set: the first hit of his life at the last show of it.'},
+{v:'29JlVa1gQsU',d:285,t:1,n:'Electric Lady Studios',c:'New York, USA',la:40.7336,lo:-73.9987,tz:'America/New_York',g:'jh',a:'Jimi Hendrix',s:'Dolly Dagger',y:1971,
+p:'A curved brick doorway on West 8th Street in Greenwich Village.',
+f:'Hendrix built his own studio here, the first ever owned by a recording artist, with round windows and psychedelic murals. The opening party was on 26 August 1970. He flew to London the next day and never came back: he died three weeks later, after only a few weeks of recording in it.',
+w:'Recorded inside these walls in the summer of 1970, with the paint still drying.'},
+{v:'9-2m07d2Neo',d:164,t:1,n:'Forest Hills Stadium',c:'New York, USA',la:40.7196,lo:-73.8485,tz:'America/New_York',g:'jh',a:'The Jimi Hendrix Experience',s:'Fire',y:1967,
+p:'Leafy Queens, home of an old tennis stadium that used to host the US Open.',
+f:'In July 1967 somebody booked the Jimi Hendrix Experience as the opening act for The Monkees. Teenage crowds drowned him out chanting for the Monkees. After the shows here, Jimi reportedly flipped off the crowd and quit the tour.',
+w:'Imagine this blasting at a crowd waiting for a TV pop band.'},
+{v:'I_SOAdAxFfo',d:320,t:1,n:'Black Star Square',c:'Accra, Ghana',la:5.5486,lo:-0.1925,tz:'Africa/Accra',g:'sa',a:'Santana',s:'Black Magic Woman / Gypsy Queen',y:1970,
+p:'A seafront parade ground in Ghana’s capital, with salty wind off the Gulf of Guinea.',
+f:'For Ghana’s Independence Day on 6 March 1971, the Soul to Soul concert ran for about 14 hours here in front of roughly 100,000 people, finishing around dawn. Next to soul stars like Wilson Pickett and Ike and Tina Turner, many remember Santana stealing the show.',
+w:'They played this in Accra and it’s in the concert film. Twist: it was written by Peter Green of Fleetwood Mac.'},
+{v:'ATMR5ettHz8',d:201,n:'Dodger Stadium',c:'Los Angeles, USA',la:34.0739,lo:-118.24,tz:'America/Los_Angeles',g:'fm',a:'Fleetwood Mac',s:'Tusk',y:1979,
+p:'A baseball stadium cut into the hills of Chavez Ravine, above downtown LA.',
+f:'On 4 June 1979 Mick Fleetwood brought 112 members of the USC Trojan Marching Band into an empty Dodger Stadium to record Tusk. John McVie was in Tahiti that day, so the video features a cardboard cut-out of him instead.',
+w:'This is the real stadium recording and the video, cardboard bassist included.'},
+{v:'5oWyMakvQew',d:258,n:'Idaho Falls',c:'Idaho, USA',la:43.4917,lo:-112.0339,tz:'America/Boise',g:'fm',a:'Fleetwood Mac',s:'Dreams',y:1977,
+p:'Small-town Idaho, potato country, with a waterfall in the middle of town.',
+f:'In 2020 Nathan Apodaca’s truck broke down, so he skateboarded to work here sipping cranberry juice and lip-syncing to Dreams. The clip went so viral that the 43-year-old song went back into the Billboard charts, Ocean Spray gave him a new truck, and Mick Fleetwood copied the video himself.',
+w:'The skateboard song. Try not to sway.'},
+{v:'Xaw--HWHecg',d:124,t:1,n:'The White House',c:'Washington DC, USA',la:38.8977,lo:-77.0365,tz:'America/New_York',g:'ja',a:'Jefferson Airplane',s:'Volunteers',y:1969,
+p:'The most famous white house on Pennsylvania Avenue.',
+f:'In April 1970 Tricia Nixon invited fellow alumnae of her college to tea at the White House, including one Grace Wing, better known as Grace Slick. Grace brought the radical Abbie Hoffman as her date and reportedly hid LSD under a long fingernail, planning to dose President Nixon’s tea. Security turned them away at the gate.',
+w:'Their most defiant anthem, from the same moment. Very much not tea-party music.'},
+{v:'YFt7DobqbfI',d:676,t:1,n:'Barton Hall, Cornell',c:'Ithaca, USA',la:42.4467,lo:-76.48,tz:'America/New_York',g:'gd',a:'Grateful Dead',s:'Scarlet Begonias (Live at Cornell, 5/8/77)',y:1977,
+p:'A field house on a hilltop campus in snowy upstate New York.',
+f:'On 8 May 1977, on a freakishly snowy spring night, the Grateful Dead played this college gym for $7.50 a ticket. The tape became the most famous bootleg in rock, and in 2011 the Library of Congress added it to the National Recording Registry.',
+w:'This is that night. The Scarlet Begonias into Fire on the Mountain from this show is legend.'},
+{v:'WUtQnIXHXZE',d:526,t:1,n:'Veneta',c:'Oregon, USA',la:44.0487,lo:-123.3509,tz:'America/Los_Angeles',g:'gd',a:'Grateful Dead',s:'Sugar Magnolia (Live in Veneta, 8/27/72)',y:1972,
+p:'Fields and forest west of Eugene, deep in Ken Kesey country.',
+f:'On 27 August 1972 the Dead played a benefit in a field here to save a struggling yogurt company, the Springfield Creamery, run by Ken Kesey’s brother. It was close to 100°F, the Merry Pranksters hosted, and plenty of the crowd ended up naked. The creamery survived.',
+w:'The film of this show is called Sunshine Daydream, named after the coda of this song, played here in the heat.'},
+{v:'48eW3VL-95g',d:307,t:1,n:'French Quarter',c:'New Orleans, USA',la:29.9584,lo:-90.0644,tz:'America/Chicago',g:'gd',a:'Grateful Dead',s:'Truckin’',y:1970,
+p:'Brass bands, iron balconies and long humid nights.',
+f:'On 31 January 1970 police raided the Dead’s French Quarter hotel and arrested band members and crew on drug charges. Instead of hiding it, they wrote the bust into Truckin’, which became one of their signature songs.',
+w:'Their road song, with the New Orleans bust right there in the words.'},
+{v:'esG4gK-pieA',d:230,t:1,n:'Cape Town',c:'South Africa',la:-33.9249,lo:18.4241,tz:'Africa/Johannesburg',g:'cu',a:'Rodriguez',s:'Sugar Man',y:1970,
+p:'Table Mountain above two oceans, at the tip of Africa.',
+f:'Rodriguez flopped in America, but in apartheid-era South Africa his album Cold Fact sold in huge numbers, and fans heard he had died on stage. In the 90s a Cape Town record-shop owner went looking and found him alive, working construction in Detroit, with no idea he was famous. He then played sold-out arenas here, and the story won an Oscar.',
+w:'His best-known song, the one South Africa wore out on vinyl.'},
+{v:'ir7oA0Hr7pI',d:373,t:1,n:'Prague',c:'Czech Republic',la:50.0755,lo:14.4378,tz:'Europe/Prague',g:'cu',a:'The Plastic People of the Universe',s:'Magické noci (Magical Nights)',y:1978,
+p:'Spires, bridges and a long, stubborn underground.',
+f:'This psychedelic band formed in 1968, right after Soviet tanks rolled in, and was soon banned, playing secret gigs, even at a friend’s wedding. In 1976 the regime arrested and jailed them. The trial pushed Václav Havel to co-write Charter 77, and when Havel later became president, the band played the White House with Lou Reed.',
+w:'From the album they recorded underground while banned at home; it first came out in the West.'},
+{v:'v-1DzDmncAg',d:231,t:1,n:'Phnom Penh',c:'Cambodia',la:11.5564,lo:104.9282,tz:'Asia/Phnom_Penh',g:'cu',a:'Ros Serey Sothea',s:'Chnam Oun Dop-Pram Muy (I’m 16)',y:1974,
+p:'Where the Mekong meets the Tonlé Sap: golden roofs over red-dirt boulevards.',
+f:'In the 60s and early 70s this city had one of Asia’s wildest rock scenes, mixing fuzz guitar, surf twang and Khmer melody. When the Khmer Rouge took power in 1975 they targeted artists, and almost all of those stars disappeared. The music survived on cassettes that people hid and copied for decades.',
+w:'The queen of Cambodian rock, at full power. Her voice is what survived.'},
+{v:'G1kcs8gftls',d:243,t:1,n:'Kitwe',c:'Zambia',la:-12.8024,lo:28.2132,tz:'Africa/Lusaka',g:'cu',a:'WITCH',s:'Lazy Bones',y:1975,
+p:'A Copperbelt city that grew rich on the metal in the ground.',
+f:'WITCH stands for We Intend To Cause Havoc. They were Zambia’s biggest rock band of the 70s, playing shows that ran up to six hours. When the copper money crashed the scene died, and singer Jagari ended up a gemstone miner, sleeping in a tent near the Congo border. Decades later reissues made them cult heroes and he finally toured the world.',
+w:'The title track of their best-loved album: fuzz, groove, pure Zamrock.'},
+{v:'f8_EpxhNEsA',d:193,t:1,n:'Jardin du Luxembourg',c:'Paris, France',la:48.8462,lo:2.3372,tz:'Europe/Paris',g:'ti',a:'Tame Impala',s:'Feels Like We Only Go Backwards',y:2012,
+p:'A manicured palace garden in the Latin Quarter, fenced off by iron railings.',
+f:'The Lonerism cover is a hazy photo Kevin Parker took of these gardens through the iron fence, the day after he got a cheap Diana F camera. The label had already delivered a designed cover; he cancelled it and used his snapshot instead. It was also in a Paris bar, in 2010, that he met the drummer who has played in Tame Impala ever since.',
+w:'Lonerism is about being on the outside looking in, like the fence on the cover. This is its best-loved song.'},
+{v:'NMRhx71bGo4',d:468,t:1,n:'Fremantle',c:'Western Australia',la:-32.0569,lo:115.7439,tz:'Australia/Perth',g:'ti',a:'Tame Impala',s:'Let It Happen',y:2015,
+p:'A salty old port on the Indian Ocean, just down the coast from Perth.',
+f:'Kevin Parker was driving to his last university astronomy exam when a record label called wanting to sign Tame Impala. He turned the car around and went home. Years later he made Currents almost entirely alone in a home studio here, about 100 metres from the ocean, writing and playing nearly everything himself.',
+w:'The opening track of Currents, the album born in that seaside room. It won Australia’s song of the year.'},
+{v:'Qr0FWqr-UQs',d:469,t:1,n:'Melbourne',c:'Australia',la:-37.8136,lo:144.9631,tz:'Australia/Melbourne',g:'cu',a:'King Gizzard & the Lizard Wizard',s:'Rattlesnake',y:2017,
+p:'Laneways, trams and a serious live-music habit.',
+f:'At the end of 2016 this Melbourne band promised five albums in 2017. They rebuilt guitars for microtonal tuning inspired by Turkish music, made a sci-fi concept record and a jazzy one, and dropped the fifth album on 31 December, hours before the deadline.',
+w:'The opener of the first of those five, Flying Microtonal Banana: a hypnotic, bent-tuning loop that never lets go.'}
+];
+const G={pf:['Pink Floyd','#d9694a'],lz:['Led Zeppelin','#d9a441'],bt:['The Beatles','#6fa8a0'],ea:['Eagles','#e3c46b'],dr:['The Doors','#a98bc4'],jh:['Jimi Hendrix','#c8582b'],fm:['Fleetwood Mac','#8fb38a'],sa:['Santana','#c0475a'],ja:['Jefferson Airplane','#b5c26a'],gd:['Grateful Dead','#d99ab0'],bb:['Ben Böhmer','#7f9cc4'],ti:['Tame Impala','#5fb3ad'],cu:['Cult picks','#cdbf9f']};
+const $=id=>document.getElementById(id);
+const root=document.documentElement,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rad=Math.PI/180;
+const on=new Set(Object.keys(G)),seen=new Set();
+$('ttl').innerHTML=[...'Vibe Radio'].map((ch,i)=>ch===' '?' ':`<span style="--i:${i}">${ch}</span>`).join('');
+$('load').addEventListener('click',()=>$('load').classList.add('gone'));
+if(!window.THREE){$('load').innerHTML='<span>The 3D engine did not load. Check your connection and reload.</span>';return;}
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+const ytm=d=>'https://music.youtube.com/watch?v='+d.v;
+const ytm1=d=>'https://music.youtube.com/watch?v='+d.v;
+const yts=d=>'https://music.youtube.com/search?q='+encodeURIComponent(d.a.replace(/ \(.*\)/,'')+' '+d.s.replace(/ \(.*\)/,''));
+
+/* ---------- three: scene ---------- */
+const cv=$('scene');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));R.setClearColor(0x000000,1);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.05,400);
+const ll2v=(la,lo)=>new THREE.Vector3(Math.cos(la*rad)*Math.cos(lo*rad),Math.sin(la*rad),-Math.cos(la*rad)*Math.sin(lo*rad));
+const v2ll=v=>{const n=v.clone().normalize();return[Math.asin(clamp(n.y,-1,1))/rad,Math.atan2(-n.z,n.x)/rad];};
+const px=c=>{const t=new THREE.DataTexture(new Uint8Array(c),1,1);t.needsUpdate=true;return t;};
+const U={tDay:{value:px([18,40,80,255])},tNight:{value:px([0,0,0,255])},tWater:{value:px([255,255,255,255])},uSun:{value:new THREE.Vector3(1,0,0)},uTrip:{value:.35},uT:{value:0},uRip:{value:new THREE.Vector3(0,1,0)},uRipT:{value:-99}};
+const NOISE=`float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
+vec3 psy(float t){return .5+.5*cos(6.28318*(t+vec3(0.,.33,.67)));}
+vec3 hueR(vec3 c,float a){const vec3 k=vec3(.57735);float ca=cos(a);return c*ca+cross(k,c)*sin(a)+k*dot(k,c)*(1.-ca);}`;
+const globe=new THREE.Mesh(new THREE.SphereGeometry(1,160,80),new THREE.ShaderMaterial({uniforms:U,
+ vertexShader:`varying vec2 vUv;varying vec3 vN;varying vec3 vW;void main(){vUv=uv;vN=normalize(position);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform sampler2D tDay,tNight,tWater;uniform vec3 uSun,uRip;uniform float uTrip,uT,uRipT;varying vec2 vUv;varying vec3 vN;varying vec3 vW;${NOISE}
+ void main(){vec3 N=normalize(vN);float tr=uTrip;
+  float w=fb(N.xy*3.+N.zx*2.3+uT*.05);
+  vec2 uv=vUv+tr*.006*vec2(sin(uT*.8+N.y*40.+w*6.),cos(uT*.7+(N.x+N.z)*30.+w*6.));
+  vec3 day=texture2D(tDay,uv).rgb,nite=texture2D(tNight,uv).rgb;float wat=texture2D(tWater,uv).r;
+  float l=dot(N,uSun),dm=smoothstep(-.15,.2,l);vec3 V=normalize(cameraPosition-vW),H=normalize(uSun+V);
+  float sp=pow(max(dot(N,H),0.),40.)*wat*.55*dm;
+  vec3 col=mix(nite*vec3(1.,.82,.55)*1.7+day*.03,day*(.16+.95*max(l,0.)),dm)+sp;
+  float lu=dot(day,vec3(.3,.59,.11));vec3 land=mix(vec3(.62,.38,.24),vec3(.94,.85,.66),smoothstep(.12,.55,lu));
+  vec3 sea=vec3(.13,.25,.26)+.06*fb(N.xy*9.+N.z*4.);vec3 at=mix(land,sea,wat);
+  vec2 gf=abs(fract(vUv*vec2(24.,12.))-.5);float gl=smoothstep(.482,.5,max(gf.x,gf.y));at=mix(at,vec3(.93,.84,.64),gl*.35);
+  float cl=smoothstep(.22,.55,nite.r-nite.b*.4);
+  vec3 atc=mix(at*.2+vec3(1.,.72,.38)*cl*1.4,at*(.32+.78*max(l,0.)),dm);
+  col=mix(atc,col,smoothstep(.2,.7,tr));col*=.93+.09*n(vUv*1400.);
+  float lum=dot(col,vec3(.3,.59,.11));vec3 p=psy(lum*2.2+w*1.3+uT*.05);
+  float bd=1.-smoothstep(0.,.08,abs(fract(lum*5.+w*2.-uT*.15)-.5));
+  col=mix(col,p*(.25+lum*1.6),smoothstep(.3,1.,tr)*.8);col+=tr*tr*bd*p*.4;
+  col=hueR(col,tr*1.5*sin(uT*.15));col=mix(vec3(dot(col,vec3(.333))),col,1.+tr*.6);
+  float dt=uT-uRipT,ang=acos(clamp(dot(N,uRip),-1.,1.));
+  float rg=(exp(-pow((ang-dt*.8)*26.,2.))+.6*exp(-pow((ang-dt*.55)*26.,2.)))*exp(-dt*1.1)*step(0.,dt);
+  col+=rg*psy(ang*3.-uT*.3)*(.7+tr);
+  float rim=pow(1.-max(dot(N,V),0.),2.5);col+=rim*mix(vec3(.9,.66,.42),p,tr)*(.45+.45*tr);
+  gl_FragColor=vec4(col,1.);}`}));
+scene.add(globe);
+const atm=new THREE.Mesh(new THREE.SphereGeometry(1.13,64,32),new THREE.ShaderMaterial({uniforms:U,side:THREE.BackSide,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,
+ vertexShader:`varying vec3 vN;varying vec3 vV;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform float uTrip,uT;varying vec3 vN;varying vec3 vV;vec3 psy(float t){return .5+.5*cos(6.28318*(t+vec3(0.,.33,.67)));}
+ void main(){float i=pow(clamp(-dot(vN,vV)/.47,0.,1.),2.4);vec3 c=mix(vec3(.85,.6,.36),psy(uT*.08+vN.y*.6),uTrip);gl_FragColor=vec4(c*i*(.5+uTrip*2.4),1.);}`}));
+scene.add(atm);
+const moon=new THREE.Mesh(new THREE.SphereGeometry(.06,48,24),new THREE.ShaderMaterial({uniforms:U,
+ vertexShader:`varying vec3 vN;void main(){vN=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform vec3 uSun;uniform float uTrip,uT;varying vec3 vN;${NOISE}
+ void main(){vec3 N=normalize(vN);float c=fb(N.xy*5.+N.z*3.),k=fb(N.yz*9.+N.x*2.);float base=.48+.4*c-.25*smoothstep(.55,.62,k);
+  float l=max(dot(N,uSun),0.)*.8+.28;vec3 col=vec3(base)*l+vec3(.06,.07,.1);col=mix(col,psy(c*2.+uT*.1)*l*1.3,uTrip*.7);gl_FragColor=vec4(col,1.);}`}));
+scene.add(moon);
+const NS=2200,sp=new Float32Array(NS*3),sa=new Float32Array(NS*3);
+for(let i=0;i<NS;i++){const u=Math.random()*2-1,t=Math.random()*6.283,r=60+Math.random()*60,s=Math.sqrt(1-u*u);sp.set([r*s*Math.cos(t),r*u,r*s*Math.sin(t)],i*3);sa.set([.6+Math.random()*2.2*(Math.random()<.08?2:1),Math.random()*6.28,Math.random()],i*3);}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));sg.setAttribute('a',new THREE.BufferAttribute(sa,3));
+const stars=new THREE.Points(sg,new THREE.ShaderMaterial({uniforms:Object.assign({uPR:{value:R.getPixelRatio()}},U),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`attribute vec3 a;uniform float uT,uTrip,uPR;varying vec3 vC;varying float vA;vec3 psy(float t){return .5+.5*cos(6.28318*(t+vec3(0.,.33,.67)));}
+ void main(){float tw=.55+.45*sin(uT*(.6+a.z*2.)+a.y*9.);vA=tw;vC=mix(vec3(1.,.93,.82),psy(a.z+uT*.05),uTrip*.9);gl_PointSize=a.x*uPR*(1.+uTrip*1.4*tw);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vC,smoothstep(.5,0.,d)*vA);}`}));
+scene.add(stars);
+const neb=new THREE.Mesh(new THREE.SphereGeometry(150,48,24),new THREE.ShaderMaterial({uniforms:U,side:THREE.BackSide,transparent:true,depthWrite:false,
+ vertexShader:`varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float uTrip,uT;varying vec3 vP;${NOISE}void main(){float f=fb(vP.xy*2.5+vP.z*1.7+uT*.02);float g=fb(vP.zx*3.+f*2.-uT*.03);gl_FragColor=vec4(psy(f+g*.6+uT*.03)*.55,smoothstep(.35,.8,g)*uTrip*.55);}`}));
+neb.renderOrder=-1;scene.add(neb);
+
+/* ---------- three: tracers + kaleidoscope post pass ---------- */
+const PU={tS:{value:null},tP:{value:null},uTrip:U.uTrip,uT:U.uT,uKal:{value:0},uTrail:{value:0},uAsp:{value:1}};
+const QV='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const pScene=new THREE.Scene(),oCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+pScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:PU,depthTest:false,depthWrite:false,vertexShader:QV,
+ fragmentShader:`uniform sampler2D tS,tP;uniform float uTrip,uT,uKal,uTrail,uAsp;varying vec2 v;
+ vec3 hueR(vec3 c,float a){const vec3 k=vec3(.57735);float ca=cos(a);return c*ca+cross(k,c)*sin(a)+k*dot(k,c)*(1.-ca);}
+ void main(){vec2 uv=v;
+  if(uKal>.001){vec2 p=(uv-.5)*vec2(uAsp,1.);float r=length(p),a=atan(p.y,p.x)+uT*.3,s=6.28318/8.;a=mod(a,s);a=abs(a-.5*s);vec2 q=vec2(cos(a),sin(a))*r*(1.+.12*sin(uT*2.+r*9.));q.x/=uAsp;uv=mix(uv,q+.5,uKal);}
+  vec2 c=uv-.5;uv+=c*uTrip*.012*sin(uT*.8+length(c)*6.);
+  float ca=.0012+uTrip*.007+uKal*.012;
+  vec3 col=vec3(texture2D(tS,uv+c*ca).r,texture2D(tS,uv).g,texture2D(tS,uv-c*ca).b);
+  vec2 f=v-.5;float g=.004*uTrip+.01*uKal;f=mat2(cos(g),-sin(g),sin(g),cos(g))*f*(1.-.004-.008*uTrip);
+  vec3 pv=hueR(texture2D(tP,f+.5).rgb,.05+.12*uTrip);
+  gl_FragColor=vec4(max(col,pv*uTrail),1.);}`})));
+const cScene=new THREE.Scene(),cMat=new THREE.ShaderMaterial({uniforms:{t:{value:null}},depthTest:false,depthWrite:false,vertexShader:QV,fragmentShader:'uniform sampler2D t;varying vec2 v;void main(){gl_FragColor=texture2D(t,v);}'});
+cScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),cMat));
+let rtS,rtA,rtB,fxWas=false;
+function makeRT(){[rtS,rtA,rtB].forEach(r=>r&&r.dispose());const pr=R.getPixelRatio(),w=Math.max(2,Math.floor(W*pr)),h=Math.max(2,Math.floor(H*pr)),o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat};
+ rtS=(R.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget)?new THREE.WebGLMultisampleRenderTarget(w,h,o):new THREE.WebGLRenderTarget(w,h,o);rtA=new THREE.WebGLRenderTarget(w,h,o);rtB=new THREE.WebGLRenderTarget(w,h,o);fxWas=false;}
+
+/* ---------- textures + sun ---------- */
+let loaded=0;const done=()=>{if(++loaded>=3)setTimeout(()=>$('load').classList.add('gone'),300);};
+const TL=new THREE.TextureLoader();
+[['tex/day.jpg','tDay'],['tex/night.jpg','tNight'],['tex/water.png','tWater']].forEach(([u,k])=>TL.load(u,t=>{t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());U[k].value=t;done();},undefined,done));
+setTimeout(()=>$('load').classList.add('gone'),9000);
+function sun(){const d=new Date(),doy=(d-Date.UTC(d.getUTCFullYear(),0,0))/864e5,decl=-23.44*Math.cos(2*Math.PI/365*(doy+10)),h=d.getUTCHours()+d.getUTCMinutes()/60;U.uSun.value.copy(ll2v(decl,-15*(h-12)));}
+sun();setInterval(sun,30000);
+
+/* ---------- pins ---------- */
+const pinsEl=$('pins');
+const P=D.map((d,i)=>{const b=document.createElement('button');b.className='pin'+(d.moon?' moon':'');b.style.setProperty('--c',G[d.g][1]);b.setAttribute('aria-label',`${d.n}: ${d.s} by ${d.a}`);
+ b.innerHTML='<span class="r"></span><span class="d"></span><span class="l"></span>';b.querySelector('.l').textContent=d.n;b.style.display='none';pinsEl.appendChild(b);
+ const p={i,d,el:b,v:d.moon?moon.position:ll2v(d.la,d.lo),sx:-99,sy:-99,vis:false};b.addEventListener('click',e=>{e.stopPropagation();poke();tapPin(p);});return p;});
+const order=()=>P.filter(p=>on.has(p.d.g)).sort((a,b)=>a.d.lo-b.d.lo);
+const target=d=>d.moon?v2ll(moon.position):[d.la,d.lo];
+
+/* ---------- camera + input ---------- */
+let vLat=22,vLon=60,dist=3.1,velLat=0,velLon=0,anim=null,sel=-1,dose=.35,doseTw=null,boost=0,kal=0,offY=0,offX=0,W=1,H=1,t=0,last=0,lastPoke=0;
+const ptr=new Map();let pinch=0,moved=0;
+function rs(){W=innerWidth;H=innerHeight;R.setSize(W,H,false);cam.aspect=W/H;PU.uAsp.value=W/H;makeRT();}
+addEventListener('resize',rs);rs();
+const ray=new THREE.Raycaster(),hit=new THREE.Vector3();
+function ripple(v){U.uRip.value.copy(v).normalize();U.uRipT.value=t;}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;anim=null;velLat=velLon=0;stopRadio();closePick();poke();
+ if(ptr.size===1){ray.setFromCamera({x:e.clientX/W*2-1,y:-(e.clientY/H)*2+1},cam);if(ray.ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(),globe.scale.x),hit))ripple(hit);}
+ if(ptr.size===2){const [a,b]=[...ptr.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);}});
+cv.addEventListener('pointermove',e=>{const q=ptr.get(e.pointerId);if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+ if(ptr.size===1){const k=.12*(dist-1)/Math.max(1,Math.min(W,H)/400);vLon-=dx*k;vLat+=dy*k;velLon=-dx*k*60;velLat=dy*k*60;}
+ else if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)dist=clamp(dist*pinch/d,1.45,5);pinch=d;}});
+const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=0;};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();anim=null;poke();dist=clamp(dist*(1+e.deltaY*.0012),1.45,5);},{passive:false});
+const eo=k=>1-(1-k)**4,eio=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2;
+function flyTo(la,lo,d,dur,cb){const dl=((lo-vLon)%360+540)%360-180,ang=Math.acos(clamp(ll2v(vLat,vLon).dot(ll2v(la,lo)),-1,1))/rad;
+ anim={a:{la:vLat,lo:vLon,d:dist},b:{la,lo:vLon+dl,d},k:0,dur:dur||1.6,ease:eio,arc:.1+ang/180*1.3,cb};}
+
+/* ---------- Moth, the trip sitter ---------- */
+const bub=$('bub'),moth=$('moth');let bubTimer=0;const said=new Set();
+function say(key,text,acts,once=true){if(!$('talk').checked&&key!=='menu')return;if(once&&said.has(key))return;said.add(key);
+ $('bubT').textContent=text;const A=$('bubA');A.textContent='';(acts||[]).forEach(([lab,fn])=>{const b=document.createElement('button');b.textContent=lab;b.addEventListener('click',()=>{hideBub();fn();});A.appendChild(b);});
+ bub.hidden=false;bub.style.animation='none';void bub.offsetWidth;bub.style.animation='';moth.classList.add('talk');clearTimeout(bubTimer);bubTimer=setTimeout(hideBub,acts&&acts.length?12000:7500);}
+function hideBub(){bub.hidden=true;moth.classList.remove('talk');}
+$('bubX').addEventListener('click',hideBub);
+function readIt(){const d=D[sel];if(!d){say('noread','Open a story first, then I’ll read it to you.',null,false);return;}
+ try{const ss=window.speechSynthesis;if(!ss)throw 0;ss.cancel();const u=new SpeechSynthesisUtterance(`${d.n}. ${d.f} The song: ${d.s.replace(/ \(.*\)/,'')}, by ${d.a}. ${d.w}`);u.rate=.95;const vv=ss.getVoices().find(x=>/^en/i.test(x.lang));if(vv)u.voice=vv;ss.speak(u);say('reading','Reading it to you. Lie back.',null,false);}
+ catch(e){say('novoice','My voice doesn’t work in this browser, sorry. Reading slowly works just as well.',null,false);}}
+moth.addEventListener('click',()=>{poke();openChat();});
+function ground(q){stopRadio();tweenDose(0,2);if(!q)say('ground','Solid ground. Feet on the floor, phone in your hand, a globe on a screen. You’re safe. Turn it back up whenever you like.',null,false);}
+let breathOn=false;
+function breathe(){hideBub();breathOn=true;$('breath').hidden=false;const orb=$('orb'),txt=$('bTxt');let n=0;
+ const cycle=()=>{if(!breathOn)return;if(n>=4){endBreath(true);return;}n++;txt.textContent='Breathe in';orb.style.transition='transform 4s ease-in-out';orb.style.transform='scale(1)';
+  setTimeout(()=>{if(!breathOn)return;txt.textContent='Breathe out';orb.style.transition='transform 6s ease-in-out';orb.style.transform='scale(.55)';setTimeout(cycle,6000);},4000);};
+ orb.style.transition='none';orb.style.transform='scale(.55)';setTimeout(cycle,300);}
+function endBreath(full){breathOn=false;$('breath').hidden=true;if(full)say('breathed','Nice. Slower heart, same planet. Back to the music.',null,false);}
+$('bDone').addEventListener('click',()=>endBreath(false));
+function poke(){lastPoke=t;}
+const SPINLINES=['Landed. Read the crazy part first, then hit play.','Smooth landing. Mostly.','New place, same you.','We’re here. The big button plays the song.','Touchdown. I held the planet steady for you.'];
+
+/* ---------- selection, card, picker ---------- */
+const card=$('card');
+function localTime(d){if(!d.tz)return '';try{return new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:d.tz}).format(new Date()).toLowerCase();}catch(e){return '';}}
+function tapPin(p){stopRadio();const g=P.filter(q=>q.vis&&Math.hypot(q.sx-p.sx,q.sy-p.sy)<26);if(g.length>1)showPick(g,p.sx,p.sy);else select(p.i,1);}
+function showPick(g,x,y){const pk=$('pick');pk.textContent='';const h=document.createElement('p');h.textContent=g.length+' stories in this spot. Tap a name to read, or the play button to just play.';pk.appendChild(h);
+ g.forEach(q=>{const row=document.createElement('div');row.className='pr';const b=document.createElement('button');b.className='ps';b.style.setProperty('--c',G[q.d.g][1]);b.innerHTML='<i></i><span><span></span><small></small></span>';b.querySelector('span span').textContent=q.d.n;b.querySelector('small').textContent=`${q.d.s} · ${q.d.a}`;
+  b.addEventListener('click',e=>{e.stopPropagation();closePick();select(q.i,1);});
+  const a=document.createElement('a');a.className='pp oil';a.href=qURL(tripQueue(q.i));a.target='_blank';a.rel='noopener';a.innerHTML=PLAY;a.setAttribute('aria-label',`Play ${q.d.s}`);a.addEventListener('click',()=>{seen.add(q.i);q.el.classList.add('seen');closePick();startTrip(q.i,a);});
+  row.append(b,a);pk.appendChild(row);});
+ pk.hidden=false;const w=pk.offsetWidth,hh=pk.offsetHeight;pk.style.left=clamp(x-w/2,12,W-w-12)+'px';pk.style.top=clamp(y+24,12,H-hh-12)+'px';}
+function closePick(){$('pick').hidden=true;}
+function select(i,fly){sel=i;const d=D[i],g=G[d.g],o=order(),pos=o.findIndex(p=>p.i===i);P.forEach(p=>p.el.classList.toggle('on',p.i===i));
+ card.style.setProperty('--c',g[1]);$('cA').textContent=`${d.a} · ${d.y}`;$('cNum').textContent=trip&&trip.q[trip.k]===i?`Now playing · ${trip.k+1}/${trip.q.length}`:(pos>=0?`${pos+1}/${o.length}`:'');$('cN').textContent=d.n;
+ if(d.moon)$('cL').textContent=`${d.c} · no time zone, no air`;else{const night=ll2v(d.la,d.lo).dot(U.uSun.value)<0;$('cL').textContent=`${d.c} · ${localTime(d)} there now${night?', night side':''}`;}
+ $('cS').textContent=d.s;$('cPlay').href=qURL(tripQueue(i));$('cPlay').setAttribute('aria-label',`Play ${d.s} by ${d.a}, then keep the trip going`);$('cAlt').href=ytm1(d);
+ $('cP').textContent=d.p;$('cF').textContent=d.f;$('cW').textContent=d.w;$('cCopy').textContent='Copy for the group';
+ card.hidden=false;$('app').classList.add('open');card.scrollTop=0;card.style.animation='none';void card.offsetWidth;card.style.animation='';
+ seen.add(i);P[i].el.classList.add('seen');ripple(d.moon?moon.position:ll2v(d.la,d.lo));
+ if(fly){const [la,lo]=target(d);flyTo(la,lo,d.moon?3:Math.min(Math.max(dist,2.2),2.6),1.7);}
+ if(d.moon)say('moon','You found the Moon. Almost nobody finds the Moon.');
+ else if(seen.size===1)say('first','That big rainbow button plays the song right now. One tap. I’ll keep the planet spinning.');
+ else if(seen.size===4)say('water','Four places deep. Good moment for a sip of water.');
+ else if(seen.size===8&&!radio)say('drive','Want me to drive? I’ll hop us around the world, one story at a time.',[['You drive',startRadio]]);}
+function closeCard(){card.hidden=true;$('app').classList.remove('open');sel=-1;P.forEach(p=>p.el.classList.remove('on'));stopRadio();}
+function step(dir){const o=order();if(!o.length)return;let k=o.findIndex(p=>p.i===sel);k=k<0?0:(k+dir+o.length)%o.length;select(o[k].i,1);}
+$('cX').addEventListener('click',closeCard);$('cNext').addEventListener('click',()=>{stopRadio();if(!nudge(1))step(1);});$('cPrev').addEventListener('click',()=>{stopRadio();if(!nudge(-1))step(-1);});
+$('cPlay').addEventListener('click',()=>{poke();stopRadio();if(sel<0)return;if(trip&&trip.q[trip.k]===sel){togglePlay();return;}startTrip(sel,$('cPlay'));});$('cRead').addEventListener('click',readIt);
+$('cCopy').addEventListener('click',()=>{const d=D[sel];if(!d)return;const txt=`${d.n}: ${d.f}\n→ ${d.s} by ${d.a}. ${d.w}\n${ytm(d)}`;const b=$('cCopy');
+ try{navigator.clipboard.writeText(txt).then(()=>b.textContent='Copied. Paste it in the group.',()=>b.textContent='Copy blocked here. Screenshot it.');}catch(e){b.textContent='Copy blocked here. Screenshot it.';}});
+document.addEventListener('pointerdown',e=>{if(!$('pick').hidden&&!e.target.closest('#pick,.pin'))closePick();if(!$('tune').hidden&&!e.target.closest('#tune,#tuneB'))toggleTune(false);});
+
+
+/* ---------- the trip: one night-long arc on loop, globe kept in step ---------- */
+const GAP=2,LEAD=5;let trip=null,pfDone=false,wake=null;
+const PSY=i=>D[i].t&&on.has(D[i].g);
+const VI={};D.forEach((d,i)=>VI[d.v]=i);
+const ARC=[['Lift-off',['_396y7Vk9NA','wQA59IkCF5I','HsffxGyY4ck','6Wn2AfSpso4','upm7qgomnp0','V6XSijqFA-g','4zNEUoxyP_Q','TRt4hQs3nH0','90M60PzmxEE','f8_EpxhNEsA','ksZTYRqr444','fqjNAQdJz_E']],
+['Rise',['NMRhx71bGo4','NNa1RcqeRcM','tUXxSIUYyYQ','YmN9oHa3ZIQ','ETqMNQw-a9M','G1kcs8gftls','I_SOAdAxFfo','gEYqSorzOZs','JcfgJrHo9XA','UYeV7jLBXvA']],
+['Peak',['FeJ_9Q8JUlc','OF4rw3LOfqY','Qr0FWqr-UQs','JdkjMAoi19U','qFfnlYbFEiE','6bcXwF58PUA','1t4KLOm7pO0','FFDYuO53BUk','nJhrdtyyxac','ZUEGeWYWbuU','p21cV7vgZvg','0Pp-gFT5uDk']],
+['Drift',['YFt7DobqbfI','WUtQnIXHXZE','5wth9BScmGY','4K6cvc27_CE','lJZTgynPGT8','RTh7AIYdfu4','ir7oA0Hr7pI','mA9_Qfh1fOg','esG4gK-pieA','48eW3VL-95g','k5nbjLTt48Q']],
+['Landing',['xUNqsfFUwhY','mjNYO-OI2Fo','5oWyMakvQew','vfxQ1oDiEJM','32Oc2d_3yEk']]];
+const arcQ=[],arcPh=[];ARC.forEach(([,vs],pi)=>vs.forEach(v=>{if(VI[v]!=null){arcQ.push(VI[v]);arcPh.push(pi);}}));
+const CALM=arcQ.filter((_,j)=>arcPh[j]===0||arcPh[j]===4);
+const qSecs=q=>q.reduce((a,i)=>a+(D[i].d||240)+GAP,0);
+const hrs=q=>{const m=Math.round(qSecs(q)/60);return m>=90?`about ${Math.round(m/30)/2} hours`:`${m} minutes`;};
+function tripQueue(startI){const o=order().filter(p=>PSY(p.i)||p.i===startI);let k=o.findIndex(p=>p.i===startI);if(k<0)k=0;const q=[];for(let j=0;j<o.length&&q.length<50;j++)q.push(o[(k+j)%o.length].i);return q;}
+function qURL(q){return 'https://www.youtube.com/watch_videos?video_ids='+q.map(i=>D[i].v).join(',');}
+function nearestPsy(){const c=ll2v(vLat,vLon);let best=-1,bd=-9;for(const p of P){if(!PSY(p.i)||p.d.moon)continue;const dd=p.v.dot(c);if(dd>bd){bd=dd;best=p.i;}}return best;}
+function openOut(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
+function keepAwake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wake=w;},()=>{});}catch(e){}}
+/* ---------- the player: music lives inside the app ---------- */
+let YTP=null,ytReady=false,pending=null,playing=false;
+window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player('ytp',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,modestbranding:1,iv_load_policy:3},
+ events:{onReady:()=>{ytReady=true;if(pending){const f=pending;pending=null;f();}},onStateChange:onYT,onError:()=>{if(trip){trip.err=(trip.err||0)+1;if(trip.err<6)setTimeout(()=>next(),400);else say('yterr','YouTube refused several songs in a row. Check the internet, then press Play.',null,false);}}}});};
+(()=>{const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';t.async=true;document.body.appendChild(t);})();
+function onYT(e){const S=window.YT&&YT.PlayerState;if(!S)return;
+ if(e.data===S.PLAYING){playing=true;if(trip)trip.err=0;keepAwake();}else if(e.data===S.PAUSED){playing=false;}else if(e.data===S.ENDED){playing=false;next();}
+ const b=$('tripB');if(trip){b.textContent=playing?'Pause':'Play';b.classList.toggle('live',playing);}
+ const pl=$('cPlay').querySelector('small');if(pl)pl.textContent=trip&&trip.q[trip.k]===sel?(playing?'Playing now. Tap to pause':'Paused. Tap to play'):'Plays right here, then the trip rolls on by itself';
+ if(!comp.hidden)cDraw(true);}
+function ytLoad(v){const f=()=>YTP.loadVideoById(v);if(ytReady)f();else pending=f;}
+function playAt(k){if(!trip)return;const n=trip.q.length;k=((k%n)+n)%n;trip.k=k;const i=trip.q[k];$('yt').hidden=false;ytLoad(D[i].v);
+ if(comp.hidden)select(i,1);else{const [la,lo]=target(D[i]);flyTo(la,lo,2.6,1.4);}
+ if(trip.p){const ph=trip.p[k];if(trip.ph<0)trip.ph=ph;else if(ph!==trip.ph){trip.ph=ph;say('ph'+ph+'_'+Math.floor((Date.now()-trip.born)/36e5),PHL[ph],null,true);}}
+ tripTick();}
+function next(){if(!trip)return;if(trip.mode==='roam'){cChoose();trip.q.push(cPick);cRecent.push(cPick);if(cRecent.length>8)cRecent.shift();if(!comp.hidden)cDraw(true);playAt(trip.q.length-1);}else playAt(trip.k+1);}
+function startTrip(startI,anchor,mode){stopRadio();let q,p=null;
+ if(Array.isArray(mode)){q=mode.slice();mode='lane';}else if(mode==='arc'){q=arcQ.slice();p=arcPh.slice();}else if(mode==='calm')q=CALM.slice();else if(mode==='roam')q=[cPick];else{if(startI==null||startI<0)startI=nearestPsy();if(startI<0)return null;q=tripQueue(startI);}
+ const born=trip?trip.born:Date.now();trip={born,ph:-1,q,p,mode,k:-1,err:0};
+ if(dose<.3&&comp.hidden)tweenDose(.3,3);$('app').classList.add('tripping');keepAwake();playAt(0);
+ say('trip'+mode,mode==='arc'?`Trip’s on: ${q.length} songs, ${hrs(q)}, then it loops. You never have to touch the music. Tap me to talk.`:mode==='calm'?'Gentle lane on. Soft songs only, on loop. I’m right here.':mode==='roam'||mode==='lane'?'':'Playing from this song onward, on loop. Tap me to talk.',null,false);return true;}
+function startTripOpen(i){startTrip(i,null,i==null?'arc':null);}
+function stopTrip(){if(!trip)return;trip=null;playing=false;try{if(YTP&&ytReady)YTP.stopVideo();}catch(e){}$('yt').hidden=true;const b=$('tripB');b.textContent='Start the trip';b.classList.remove('live');$('app').classList.remove('tripping');try{if(wake)wake.release();}catch(e){}wake=null;const pr=$('prog');pr.style.transition='none';pr.style.width='0';}
+const PHL=['Lift-off. Gentle songs first. Nothing to do, nowhere to be.','The rise. Things get brighter from here. Let it.','Peak hour: the big, wild ones. Too much? Tap me and say so.','The drift. Long warm jams. The hard part is behind you.','Landing. Soft songs and sunlight. Drink some water. Then it all loops back to the start.'];
+function tripTick(){if(!trip||trip.k<0)return;const n=trip.q.length,k=trip.k;
+ if(sel===trip.q[k]){$('cNum').textContent=trip.mode==='roam'?'Compass · now playing':`${trip.p?ARC[trip.p[k]][0]:'Now playing'} · ${k+1}/${n}`;
+  let f=0;try{if(YTP&&ytReady){const d=YTP.getDuration();if(d>0)f=clamp(YTP.getCurrentTime()/d,0,1);}}catch(e){}const pr=$('prog');pr.style.transition='none';pr.style.width=(f*100).toFixed(1)+'%';}}
+function nudge(dir){if(!trip)return false;if(dir>0)next();else playAt(Math.max(trip.k-1,0));return true;}
+function togglePlay(){if(!YTP||!ytReady)return;try{playing?YTP.pauseVideo():YTP.playVideo();}catch(e){}}
+setInterval(()=>tripTick(),1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&trip&&!wake)keepAwake();});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target=_blank]');if(!a||a.id==='cAlt')return;if(a.id==='cPad'||/youtube\.com/.test(a.href))e.preventDefault();},true);
+const pf=$('pf');
+function openPF(){hideBub();pf.hidden=false;$('pfS').textContent=`${arcQ.length} songs, ${hrs(arcQ)}: lift-off, rise, peak, drift, landing. Then it loops.`;}
+function closePF(){pf.hidden=true;}
+$('pfGo').addEventListener('click',()=>{pfDone=true;closePF();startTrip(-1,null,'arc');});
+$('pfX').addEventListener('click',closePF);
+$('tripB').addEventListener('click',()=>{poke();if(trip){togglePlay();return;}if(!pfDone){openPF();return;}startTrip(-1,null,'arc');});
+
+/* ---------- talk to Moth ---------- */
+const chat=$('chat'),log=$('log'),inp=$('chIn');let hist=[],busy=false,SM=null,TT=null,DI=null,heard=false;
+const cu=n=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null);}catch(e){return Promise.resolve(null);}};
+cu('sample').then(x=>{SM=x;});cu('tts').then(x=>{TT=x;});
+cu('dictation').then(d=>{DI=d;if(!d)return;const m=$('mic');m.hidden=false;
+ d.onFinal(({text})=>{inp.value=(inp.value+' '+text).trim();});d.onPartial(({text})=>{if(text)inp.placeholder=text;});
+ d.onState(({state})=>{const l=state==='listening';m.classList.toggle('live',l);m.setAttribute('aria-pressed',l);if(!l){inp.placeholder='Say anything';if(heard&&inp.value.trim()){heard=false;send(inp.value);}}});});
+$('mic').addEventListener('click',()=>{if(!DI)return;if($('mic').classList.contains('live')){DI.stop().catch(()=>{});return;}heard=true;try{if(TT)TT.stop();}catch(e){}DI.start().catch(()=>{heard=false;});});
+function line(who,text){const el=document.createElement('div');el.className='m '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el;}
+function openChat(){hideBub();chat.hidden=false;$('app').classList.add('chat');if(!log.childElementCount)line('moth',trip?'I’m right here. Tap a button, tap the mic and talk, or type. Short answers, promise.':'Hey. I’m Moth. Ask me about any song on this planet, or press Start the trip and I’ll sit with you all night.');}
+function closeChat(){chat.hidden=true;$('app').classList.remove('chat');try{if(TT)TT.stop();}catch(e){}}
+$('chX').addEventListener('click',closeChat);
+function calmLane(){const w=document.createElement('div');w.className='m lnk';const a=document.createElement('a');a.className='play oil';a.target='_blank';a.rel='noopener';a.href=qURL(CALM);
+ a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1a120b"/><path d="M9.5 7.5v9l7.5-4.5z" fill="#fff"/></svg><span><span></span><small>Swaps the music right here, on loop.</small></span>';
+ a.querySelector('span span').textContent=`Gentle lane: ${CALM.length} soft songs`;a.addEventListener('click',()=>startTrip(-1,a,'calm'));w.appendChild(a);log.appendChild(w);log.scrollTop=log.scrollHeight;}
+const QK=[['Open the Compass',null,()=>{closeChat();openComp();}],['It’s too much','It’s too much right now. Help me come down.'],['I’m scared','I feel scared.'],['What’s this song?','Tell me about the song on screen.'],['Tell me something wild','Tell me the wildest true story on this globe.'],['I feel amazing','I feel amazing right now.'],['Breathe with me',null,()=>{closeChat();breathe();}],['Ground me',null,()=>{ground(true);line('moth','Colours down, wheel back to you. Feet on the floor. You’re safe.');}],['Gentler music',null,()=>{line('moth','Here. One tap swaps to soft songs only.');calmLane();}],['Spin the globe',null,()=>{closeChat();spin();}]];
+QK.forEach(([lab,msg,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=lab;b.addEventListener('click',()=>{poke();if(fn){line('you',lab);fn();}else send(msg);});$('quick').appendChild(b);});
+$('chF').addEventListener('submit',e=>{e.preventDefault();send(inp.value);});
+const SYS=`You are Moth, a gentle, funny trip sitter living inside Vibe Radio, a glowing globe that plays psychedelic rock with a true story for each place. The person may be on a psychedelic trip right now, reading a phone with blurry eyes, or hearing you out loud. Rules: reply in one to three short sentences, under 45 words, plain words, no lists, no markdown, no emoji. Warm, playful, grounded. If they are scared or overwhelmed, slow down: tell them they are safe, the feeling is temporary, and the music keeps going without them doing anything. For songs and places, use the story given below and stay accurate; if you are not sure of a fact, say so. Never give dosing, mixing or redosing advice; if asked, say you will not help with that and keep them company. If they mention chest pain, trouble breathing, a seizure, overheating, fainting, a friend who will not wake, or wanting to hurt themselves or someone, tell them clearly to call 112 now and wake a sober person nearby. You cannot change the song yourself: the music plays inside this app. Your tools: breathe (a breathing circle on screen), ground (calms the visuals), calm_lane (offers one button to a gentler playlist), spin (flies to a new story). Use one when it helps. You are your own character; never pretend to be a real musician. The slider called Dose only sets how trippy the visuals look; it is not a drug amount.`;
+function ctx(){const d=sel>=0?D[sel]:null,p=[];
+ if(trip){p.push(`Trip running ${Math.round((Date.now()-trip.born)/60000)} minutes.`);if(trip.p)p.push(`Music phase: ${ARC[trip.p[Math.max(trip.k,0)]][0]}.`);}else p.push('No trip running yet.');
+ if(d)p.push(`On screen: "${d.s}" by ${d.a} (${d.y}), place: ${d.n}, ${d.c}. Story: ${d.f} Why this song: ${d.w}`);
+ p.push(`Visual intensity: ${$('doseO').textContent}. Their local time: ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`);return p.join(' ');}
+const later=fn=>()=>{setTimeout(fn,2200);return 'done';};
+const NO={type:'object',properties:{}};
+const TOOLS=[{name:'breathe',description:'Start a guided four-breath circle on screen. Use when they are anxious or overwhelmed.',inputSchema:NO,execute:later(()=>{closeChat();breathe();})},
+ {name:'ground',description:'Turn the visuals down to calm and stop auto-driving the globe.',inputSchema:NO,execute:()=>{ground(true);return 'visuals calmed';}},
+ {name:'calm_lane',description:'Show one button that opens a gentler playlist in YouTube, for when the music feels too intense.',inputSchema:NO,execute:()=>{setTimeout(calmLane,300);return 'button shown under your reply';}},
+ {name:'spin',description:'Fly the globe to a random new story.',inputSchema:NO,execute:later(()=>{closeChat();spin();})}];
+function fallback(t){const x=t.toLowerCase();
+ if(/too much|come down|scared|afraid|panic|help/.test(x)){ground(true);return 'You’re safe. This is the music and the chemistry, and it passes. I turned the colours down. Breathe slowly, out longer than in.';}
+ if(/song|playing|screen/.test(x)&&sel<0)return 'Nothing on screen yet. Tap any glowing dot, or start the trip and I’ll follow the music.';
+ if(/song|playing|screen/.test(x)&&sel>=0){const d=D[sel];return `${d.s}, ${d.a}, ${d.y}. ${d.w}`;}
+ if(/wild|story/.test(x)){const d=D[Math.random()*D.length|0];return `${d.n}: ${d.f}`;}
+ if(/amazing|good|great|beautiful/.test(x))return 'Soak it up. Nothing to do and nowhere to be. The music keeps going on its own.';
+ return 'I’m here. Nothing you need to do right now. The music keeps going on its own.';}
+function speak(a){if(!$('voice').checked)return;
+ if(TT){TT.speak(a,{voice:'airy',rate:.9}).catch(()=>{});return;}
+ try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(a);u.rate=.92;ss.speak(u);}catch(e){}}
+async function send(text){text=(text||'').trim();if(!text||busy)return;inp.value='';line('you',text);poke();
+ if(!SM){const a=fallback(text);line('moth',a);speak(a);return;}
+ busy=true;const el=line('moth','…');hist.push({role:'user',content:text});
+ const msgs=hist.slice(-10);if(msgs[0].role!=='user')msgs.shift();
+ const send2=msgs.map((m,j)=>j===msgs.length-1?{role:'user',content:`${SYS}\n\nRight now: ${ctx()}\n\nThey say: ${m.content}`}:m);
+ try{const r=await SM(send2,{modelTier:'quick',cache:false,tools:TOOLS,onText:({text})=>{if(text&&text!=='Thinking...')el.textContent=text;log.scrollTop=log.scrollHeight;}});
+  const a=((r&&r.text)||'').trim()||'I’m here.';el.textContent=a;hist.push({role:'assistant',content:a});speak(a);}
+ catch(e){hist.pop();const a=fallback(text);el.textContent=a;speak(a);if(e&&e.code==='not_granted')SM=null;}
+ busy=false;log.scrollTop=log.scrollHeight;}
+
+/* ---------- Compass: steer by flicks, never a list ---------- */
+const EF={"wQA59IkCF5I":[2,3],"HsffxGyY4ck":[2,3],"gEYqSorzOZs":[4,5],"ksZTYRqr444":[2,3],"5eHkjPCGXKQ":[5,5],"oC-9aEf0Q-A":[3,2],"FFDYuO53BUk":[4,3],"1t4KLOm7pO0":[5,2],"3pVQj2v7tBI":[4,5],"OF4rw3LOfqY":[3,3],"k5nbjLTt48Q":[3,5],"Ey8gm1W-e1Y":[3,5],"ZUEGeWYWbuU":[4,3],"_396y7Vk9NA":[1,4],"oolpPmuK2I8":[3,5],"Sbfvfg_1E8Y":[4,4],"cbG7HEEPE1o":[5,5],"xUNqsfFUwhY":[2,5],"vfxQ1oDiEJM":[3,4],"6Wn2AfSpso4":[1,1],"mjNYO-OI2Fo":[2,1],"rtJzT59WRVY":[4,2],"YmN9oHa3ZIQ":[4,1],"p21cV7vgZvg":[4,2],"90M60PzmxEE":[1,4],"lJZTgynPGT8":[2,4],"upm7qgomnp0":[2,2],"0Pp-gFT5uDk":[3,1],"RjlvdcBAKdg":[4,4],"8scSwaKbE64":[3,4],"v1HDt1tknTc":[4,5],"qFfnlYbFEiE":[5,4],"sqBuIi3DlLY":[5,4],"tUXxSIUYyYQ":[4,4],"RD4TFzkY5F0":[4,4],"MTIkFwMuiTw":[4,5],"iNilmUzcB0s":[3,2],"V6XSijqFA-g":[2,2],"sCqmMKwPqlg":[2,1],"32Oc2d_3yEk":[3,4],"BciS5krYL80":[3,5],"YIVpHNEPzDM":[5,2],"JdkjMAoi19U":[5,3],"o0MgyH_WKNk":[4,1],"NFeUko-lQHg":[4,4],"ETqMNQw-a9M":[3,1],"FIwCNpmZ10M":[3,2],"TSpiwK5fig0":[3,4],"sooTnWOZz-U":[5,3],"6bcXwF58PUA":[5,2],"FeJ_9Q8JUlc":[5,2],"nJhrdtyyxac":[2,1],"JcfgJrHo9XA":[2,2],"5wth9BScmGY":[1,4],"61ZN6guk8Ls":[4,1],"RTh7AIYdfu4":[3,3],"4K6cvc27_CE":[2,5],"NNa1RcqeRcM":[4,3],"0bcIjILqORM":[5,5],"SRQ7-eSGBWc":[5,4],"TRt4hQs3nH0":[1,3],"jswVIOU62A4":[4,2],"1bp5utJ4wrM":[5,4],"4zNEUoxyP_Q":[3,2],"lOWrScjXMRE":[5,2],"w-iA9-D_Mbw":[5,3],"IRF6nmqcbxo":[5,3],"uJDNZ_aWxrQ":[4,1],"FRmJENRLAO0":[2,4],"UYeV7jLBXvA":[3,4],"0ArlUSVDQIw":[4,4],"f6liGUpVuP8":[3,3],"po6QU0z1rSs":[4,4],"mA9_Qfh1fOg":[3,1],"fqjNAQdJz_E":[2,1],"9pRGoSbYHQE":[3,4],"HbhrgXlM5DI":[4,2],"Smp6AepJIhM":[3,4],"29JlVa1gQsU":[4,2],"9-2m07d2Neo":[5,4],"I_SOAdAxFfo":[3,4],"ATMR5ettHz8":[4,3],"5oWyMakvQew":[2,5],"Xaw--HWHecg":[4,2],"YFt7DobqbfI":[3,2],"WUtQnIXHXZE":[4,2],"48eW3VL-95g":[3,3],"esG4gK-pieA":[2,2],"ir7oA0Hr7pI":[3,1],"v-1DzDmncAg":[4,1],"G1kcs8gftls":[4,1],"f8_EpxhNEsA":[3,2],"NMRhx71bGo4":[3,3],"Qr0FWqr-UQs":[5,2]};
+const comp=$('comp'),pad=$('cPad');let cE=3,cF=4,cPick=-1,cLane=[],cRoam=true,cRecent=[],cSt=null,cHold=0,cSkipClick=false;
+const EW=['','Floating','Calm','Easy','Lively','Fire'],FW=['','Total strangers','Wandering','Mixed','Familiar','Old friends'],EC=['','#7f9cc4','#6fa8a0','#8fb38a','#d9a441','#d9694a'];
+(()=>{let g='';for(let y=0;y<5;y++)for(let x=0;x<5;x++)g+=`<circle cx="${20+x*40}" cy="${20+y*40}" r="3" fill="#ffffff40"/>`;
+ $('cGrid').innerHTML=g+'<circle class="nd" id="cRing" cx="100" cy="100" r="22" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/><circle class="nd" id="cDot" cx="100" cy="100" r="11" fill="#fff"/>';})();
+const mixURL=d=>'https://www.youtube.com/watch?v='+d.v+'&list=RD'+d.v;
+function cChoose(){const c=[];D.forEach((d,i)=>{if(d.moon||!on.has(d.g))return;const ef=EF[d.v]||[3,3];c.push({i,s:(ef[0]-cE)**2+.8*(ef[1]-cF)**2+(cRecent.includes(i)?9:0)+Math.random()*.7});});
+ if(!c.length){cPick=-1;return;}c.sort((a,b)=>a.s-b.s);cPick=c[0].i;cLane=c.slice(0,15).map(x=>x.i);}
+function cDraw(quiet){const col=EC[cE],d=D[cPick];comp.style.setProperty('--ec',col);
+ const x=20+(5-cF)*40,y=20+(5-cE)*40;['cDot','cRing'].forEach(id=>{$(id).setAttribute('cx',x);$(id).setAttribute('cy',y);});$('cDot').setAttribute('fill',col);$('cRing').setAttribute('stroke',col);
+ $('cState').textContent=`${EW[cE]} · ${FW[cF]}`;
+ if(!d){$('cSong').textContent='Every artist is switched off in Tune';$('cWho').textContent='';pad.removeAttribute('href');return;}
+ $('cSong').textContent=d.s.replace(/ \(.*\)/,'');$('cWho').textContent=`${d.a} · ${d.n}`;
+ $('cHint').textContent=compLive()?(playing?'Flick to switch. Tap to pause.':'Tap anywhere to play'):(cRoam?'Tap anywhere: play, then keep choosing near here':`Tap anywhere: ${cLane.length} songs near this spot`);
+ if(quiet)return;const [la,lo]=target(d);flyTo(la,lo,2.6,1.4);ripple(ll2v(la,lo));tweenDose(.1+(cE-1)*.17,1.2);}
+const compLive=()=>!!(trip&&(trip.mode==='roam'||trip.mode==='lane'));
+function compPlay(){if(cPick<0)return;cRecent.push(cPick);if(cRecent.length>8)cRecent.shift();seen.add(cPick);P[cPick].el.classList.add('seen');startTrip(-1,null,cRoam?'roam':cLane);cDraw(true);}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+function flash(){const f=$('cFlash');f.style.background=`radial-gradient(circle at 50% 50%,${EC[cE]},transparent 70%)`;f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
+function steer(dx,dy){const E0=cE,F0=cF;cE=clamp(cE+dy,1,5);cF=clamp(cF+dx,1,5);
+ if(cE===E0&&cF===F0){buzz([30,40,30]);return;}buzz(18);cChoose();cDraw();flash();if(compLive())compPlay();}
+function cHome(){cE=2;cF=5;buzz([60,60,120]);cChoose();cDraw();flash();$('cState').textContent='Safe harbour · old friends, calm';if(compLive())compPlay();}
+function openComp(){hideBub();closeChat();closePick();card.hidden=true;$('app').classList.remove('open');stopRadio();
+ cE=clamp(Math.round(dose/.2)+1,1,5);comp.hidden=false;$('app').classList.add('comping');cChoose();cDraw();poke();}
+function closeComp(){comp.hidden=true;$('app').classList.remove('comping');}
+$('compB').addEventListener('click',openComp);$('cClose').addEventListener('click',closeComp);
+pad.addEventListener('pointerdown',e=>{cSt={x:e.clientX,y:e.clientY,m:false,h:false};clearTimeout(cHold);cHold=setTimeout(()=>{if(cSt&&!cSt.m){cSt.h=true;cHome();}},650);});
+pad.addEventListener('pointermove',e=>{if(!cSt)return;if(Math.hypot(e.clientX-cSt.x,e.clientY-cSt.y)>14){cSt.m=true;clearTimeout(cHold);}});
+pad.addEventListener('pointerup',e=>{clearTimeout(cHold);if(!cSt)return;const dx=e.clientX-cSt.x,dy=e.clientY-cSt.y;
+ if(cSt.h)cSkipClick=true;else if(Math.hypot(dx,dy)>40){cSkipClick=true;if(Math.abs(dx)>Math.abs(dy))steer(dx<0?1:-1,0);else steer(0,dy<0?1:-1);}cSt=null;});
+pad.addEventListener('contextmenu',e=>e.preventDefault());pad.addEventListener('dragstart',e=>e.preventDefault());
+pad.addEventListener('pointercancel',()=>{clearTimeout(cHold);cSt=null;});
+pad.addEventListener('click',e=>{e.preventDefault();if(cSkipClick||cPick<0){cSkipClick=false;return;}
+ if(compLive()&&trip.q[trip.k]===cPick){togglePlay();setTimeout(()=>cDraw(true),300);return;}compPlay();});
+function setRoam(v){cRoam=v;$('cRoam').setAttribute('aria-pressed',v);$('cStay').setAttribute('aria-pressed',!v);cDraw();}
+$('cRoam').addEventListener('click',()=>setRoam(true));$('cStay').addEventListener('click',()=>setRoam(false));
+
+/* ---------- spin + radio ---------- */
+let radio=false,rTimer=0,rInt=18;
+function spin(){poke();stopRadio();closePick();hideBub();card.hidden=true;$('app').classList.remove('open');const pool=order().filter(p=>p.i!==sel);if(!pool.length)return;
+ const p=pool[Math.random()*pool.length|0],[la,lo]=target(p.d),dl=((lo-vLon)%360+540)%360-180+720;
+ anim={a:{la:vLat,lo:vLon,d:dist},b:{la,lo:vLon+dl,d:p.d.moon?3:2.4},k:0,dur:3.8,ease:eo,arc:1.1,spin:1,cb:()=>{select(p.i,0);if(Math.random()<.5&&seen.size>1&&!p.d.moon)say('s'+t,SPINLINES[Math.random()*SPINLINES.length|0],null,false);}};}
+$('spinB').addEventListener('click',spin);$('cSpin').addEventListener('click',spin);
+function startRadio(){radio=true;if(sel<0)step(0);else step(1);schedule();say('radio','I’ve got the wheel. Tap the planet to take it back.');}
+function stopRadio(){if(!radio)return;radio=false;clearTimeout(rTimer);const pr=$('prog');pr.style.transition='none';pr.style.width='0';}
+function schedule(){clearTimeout(rTimer);const pr=$('prog');pr.style.transition='none';pr.style.width='0';void pr.offsetWidth;pr.style.transition=`width ${rInt}s linear`;pr.style.width='100%';rTimer=setTimeout(()=>{if(radio){step(1);schedule();}},rInt*1000);}
+
+
+/* ---------- dose + tune ---------- */
+const DL=[[.12,'Sober'],[.38,'Tingly'],[.62,'Peaking'],[.85,'Melting'],[1.01,'Ego death']];
+function setDose(v){dose=clamp(+v,0,1);root.style.setProperty('--dose',dose.toFixed(2));$('doseO').textContent=DL.find(x=>dose<x[0])[1];
+ if(!doseTw){if(dose>=.85)say('ego','Ego death mode. You’re still you, I checked. Want to come down a notch?',[['Come down a notch',()=>tweenDose(.45,1.6)],['I’m fine',()=>{}]]);else if(dose>=.62)say('peak','Colours getting loud? That’s the planet, not you. Tap me anytime.');}}
+function tweenDose(b,dur){doseTw={a:dose,b,k:0,dur};}
+$('dose').addEventListener('input',e=>{doseTw=null;poke();setDose(e.target.value);});setDose(.12);
+const chips=$('chips');
+function drawChips(){chips.textContent='';Object.entries(G).forEach(([k,[nm,c]])=>{const b=document.createElement('button');b.style.setProperty('--c',c);b.setAttribute('aria-pressed',on.has(k));b.innerHTML='<span></span><b></b>';b.querySelector('span').textContent=nm;b.querySelector('b').textContent=D.filter(d=>d.g===k).length;
+ b.addEventListener('click',()=>{on.has(k)?on.delete(k):on.add(k);applyFilter();});chips.appendChild(b);});}
+function applyFilter(){drawChips();if(sel>=0&&!on.has(D[sel].g))closeCard();}
+drawChips();
+$('allB').addEventListener('click',()=>{Object.keys(G).forEach(k=>on.add(k));applyFilter();});
+$('noneB').addEventListener('click',()=>{on.clear();applyFilter();});
+function toggleTune(v){$('tune').hidden=!v;$('tuneB').setAttribute('aria-expanded',v);}
+$('tuneB').addEventListener('click',()=>toggleTune($('tune').hidden));$('doneB').addEventListener('click',()=>toggleTune(false));
+$('rint').addEventListener('input',e=>{rInt=+e.target.value;$('rintO').textContent=rInt;});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(!comp.hidden){closeComp();return;}if(!pf.hidden){closePF();return;}if(!chat.hidden){closeChat();return;}closePick();toggleTune(false);hideBub();if(breathOn)endBreath(false);else if(!card.hidden)closeCard();}
+ else if(e.key==='ArrowRight'&&sel>=0){stopRadio();step(1);}else if(e.key==='ArrowLeft'&&sel>=0){stopRadio();step(-1);}});
+setTimeout(()=>say('hi','Hi, I’m Moth, your trip sitter. Start the trip and the music plays right here all night. Tap me any time to talk.',[['Start the trip',openPF],['Talk to me',openChat]]),2200);
+
+/* ---------- frame ---------- */
+const tmp=new THREE.Vector3(),toM=new THREE.Vector3();
+function frame(now){
+ const dt=Math.min(.05,last?(now-last)/1000:0);last=now;t+=dt;
+ if(anim){anim.k=Math.min(1,anim.k+dt/anim.dur);const e=anim.ease(anim.k);vLat=lerp(anim.a.la,anim.b.la,e);vLon=lerp(anim.a.lo,anim.b.lo,e);dist=lerp(anim.a.d,anim.b.d,e)+Math.sin(Math.PI*anim.k)*anim.arc;
+  kal=anim.spin?Math.pow(Math.sin(Math.PI*anim.k),1.3):Math.max(0,kal-dt*2);
+  if(anim.k>=1){const cb=anim.cb;anim=null;cb&&cb();}}
+ else{kal=Math.max(0,kal-dt*2);if(!ptr.size){vLon+=velLon*dt;vLat+=velLat*dt;const f=Math.pow(.04,dt);velLon*=f;velLat*=f;if($('rot').checked&&card.hidden&&!radio)vLon+=3.5*dt;}}
+ vLat=clamp(vLat,-78,78);if(!anim)vLon=((vLon+180)%360+360)%360-180;
+ if(doseTw){doseTw.k=Math.min(1,doseTw.k+dt/doseTw.dur);const v=lerp(doseTw.a,doseTw.b,eio(doseTw.k));$('dose').value=v;setDose(v);if(doseTw.k>=1)doseTw=null;}
+ boost=lerp(boost,anim&&anim.spin?.35:0,Math.min(1,dt*3));
+ const tr=clamp(dose+boost,0,1.2);U.uTrip.value=tr;U.uT.value=t;
+ const br=1+tr*.012*Math.sin(t*.9);globe.scale.setScalar(br);
+ const ma=t*2*Math.PI/160+1.1;moon.position.set(Math.cos(ma)*1.8,Math.sin(ma)*.5,-Math.sin(ma)*1.8);moon.rotation.y=t*.05;
+ const wide=W>=820,cOpen=!card.hidden;offY=lerp(offY,cOpen&&!wide?H*.2:0,Math.min(1,dt*4));offX=lerp(offX,cOpen&&wide?216:0,Math.min(1,dt*4));
+ cam.fov=45+tr*3.5*Math.sin(t*.55);cam.position.copy(ll2v(vLat,vLon).multiplyScalar(dist));cam.up.set(0,1,0);cam.lookAt(0,0,0);
+ if(offX>.5||offY>.5)cam.setViewOffset(W,H,offX,offY,W,H);else cam.clearViewOffset();cam.updateProjectionMatrix();
+ stars.rotation.y=t*.004*(1+tr*6);neb.rotation.z=t*.01;
+ const fx=tr>.04||kal>.002;
+ if(fx){PU.uKal.value=kal;PU.uTrail.value=Math.min(.93,tr*.85+kal*.6);
+  if(!fxWas){R.setRenderTarget(rtA);R.clear();R.setRenderTarget(rtB);R.clear();}
+  R.setRenderTarget(rtS);R.render(scene,cam);PU.tS.value=rtS.texture;PU.tP.value=rtA.texture;R.setRenderTarget(rtB);R.render(pScene,oCam);
+  R.setRenderTarget(null);cMat.uniforms.t.value=rtB.texture;R.render(cScene,oCam);const sw=rtA;rtA=rtB;rtB=sw;}
+ else{R.setRenderTarget(null);R.render(scene,cam);}
+ fxWas=fx;
+ const cp=cam.position.clone().normalize(),hz=1/dist,pa=clamp(1-kal*2.5,0,1);
+ for(const p of P){let ok=on.has(p.d.g)&&pa>0,fade=1;
+  if(ok&&p.d.moon){toM.copy(moon.position).sub(cam.position);const L=toM.length();toM.divideScalar(L);const b=cam.position.dot(toM),c=cam.position.lengthSq()-1,disc=b*b-c;if(disc>0&&-b-Math.sqrt(disc)>0&&-b-Math.sqrt(disc)<L)ok=false;tmp.copy(moon.position);}
+  else if(ok){const dd=p.v.dot(cp);if(dd<hz+.015)ok=false;else{fade=clamp((dd-hz)*9,0,1);tmp.copy(p.v).multiplyScalar(br*1.004);}}
+  if(!ok){if(p.vis){p.el.style.display='none';p.vis=false;}continue;}
+  tmp.project(cam);if(tmp.z>1){if(p.vis){p.el.style.display='none';p.vis=false;}continue;}
+  const x=(tmp.x+1)/2*W,y=(1-tmp.y)/2*H;p.sx=x;p.sy=y;if(!p.vis){p.el.style.display='';p.vis=true;}
+  p.el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;p.el.style.opacity=(fade*pa).toFixed(2);}
+ if(t-lastPoke>32&&card.hidden&&!radio&&!trip&&!anim&&loaded>=3)say('idle','Still here. Drag the world, or tap any glowing dot.');
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
